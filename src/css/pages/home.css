@@ -341,7 +341,8 @@
 
 
 /* ---------- Lo más buscado (extra #20) ---------- */
-#trendingSection { margin-top: 3rem; }
+#trendingSection,
+#recomendadosSection { margin-top: 3rem; }
 
 .trending-grid {
     display: grid;

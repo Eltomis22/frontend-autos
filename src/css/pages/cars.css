@@ -584,3 +584,14 @@
     border-color: var(--color-primary);
     color: #ffffff;
 }
+
+/* ---------- Motivo de recomendación en la card (extra #1) ---------- */
+.car-card-motivo {
+    margin: 0.15rem 0 0.5rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-success);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

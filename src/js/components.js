@@ -122,6 +122,8 @@ const Components = (() => {
      *     se determina por `favoritoIds` (Set o array de ids favoritados).
      *     El click dispara el evento `favorito:toggle` con detail.idVehiculo
      *     en window — la página decide qué hacer con el toggle.
+     *   - motivos: ['...'] → muestra el primero como "por qué te lo
+     *     recomendamos" (extra #1); el resto queda en el tooltip.
      *
      * El link "Ver detalles" usa route('car-detail') para resolver
      * automáticamente la ruta relativa correcta según la página actual.
@@ -135,6 +137,9 @@ const Components = (() => {
                 ${favoritoBtn}
                 <div class="car-card-body">
                     <h3 class="car-card-title">${escapeHtml(car.marca)} ${escapeHtml(car.modelo)}</h3>
+                    ${opts.motivos && opts.motivos.length
+                        ? `<p class="car-card-motivo" title="${escapeHtml(opts.motivos.join(' · '))}">✨ ${escapeHtml(opts.motivos[0])}</p>`
+                        : ''}
                     <div class="car-card-meta">${carMeta(car)}</div>
                     <div class="car-card-price">${formatPrice(car.precio)}</div>
                     <div class="car-card-actions">

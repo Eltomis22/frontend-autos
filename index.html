@@ -55,6 +55,17 @@
             </div>
         </section>
 
+        <!-- Extra #1: recomendaciones personalizadas (solo con sesión iniciada) -->
+        <section class="container hidden" id="recomendadosSection" aria-labelledby="recomendadosTitle">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title" id="recomendadosTitle" style="margin-bottom: 0.3rem;">✨ Recomendados para vos</h2>
+                    <p class="section-subtitle" id="recomendadosSubtitle" style="margin-bottom: 0;">Elegidos según lo que buscaste, tus favoritos y tus consultas.</p>
+                </div>
+            </div>
+            <div id="recomendadosContainer"></div>
+        </section>
+
         <section class="container" id="latestCarsSection">
             <div class="section-header">
                 <div>
@@ -170,9 +181,33 @@
             // Inyecta header y footer reutilizables, y marca el link activo del navbar.
             Layout.init('home');
             adaptHomeCtas();
+            loadRecomendados();
             loadLatestCars();
             loadTrending();
         });
+
+        /* ---------- Extra #1: recomendados para vos ---------- */
+
+        async function loadRecomendados() {
+            if (!Auth.isLoggedIn()) return;
+            let lista;
+            try {
+                lista = await apiCall('/recomendaciones?limite=6');
+            } catch {
+                return; // es un extra: si falla, la sección queda oculta
+            }
+            if (!Array.isArray(lista) || lista.length === 0) return;
+
+            // Sin actividad todavía: son solo los más nuevos, lo decimos con honestidad.
+            if (!lista.some((r) => r.personalizado)) {
+                document.getElementById('recomendadosTitle').textContent = '✨ Para empezar a explorar';
+                document.getElementById('recomendadosSubtitle').textContent =
+                    'Buscá autos o guardá favoritos y vamos a recomendarte unidades a tu medida.';
+            }
+            document.getElementById('recomendadosContainer').innerHTML =
+                `<div class="cars-grid">${lista.map((r) => Components.carCard(r.vehiculo, { motivos: r.motivos })).join('')}</div>`;
+            document.getElementById('recomendadosSection').classList.remove('hidden');
+        }
 
         /* ---------- Extra #20: lo más buscado ---------- */
 
