@@ -38,6 +38,11 @@ const filtros = {
 // Qué grupos categóricos están "expandidos" (mostrar todos los items).
 const expandidos = new Set();
 
+// Vista de resultados: 'lista' (grilla) o 'mapa' (extra #12).
+const VISTA_KEY = 'catalogoVista';
+let vista = 'lista';
+let ultimosFiltrados = [];
+
 
 document.addEventListener('DOMContentLoaded', async () => {
     renderNavbar('cars');
@@ -45,6 +50,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadCars();
     bindFiltrosListeners();
     bindCompareBtn();
+    bindVistaToggle();
 });
 
 
@@ -261,9 +267,11 @@ function pasaFiltros(car) {
 
 function aplicarFiltrosYRender() {
     const filtrados = allCars.filter(pasaFiltros);
+    ultimosFiltrados = filtrados;
 
     renderActiveFiltersChips();
     renderResults(filtrados);
+    if (vista === 'mapa') CarsMap.mostrar(filtrados);
 
     // Mostrar el botón "Limpiar todo" solo si hay algún filtro activo.
     const hayFiltros = FILTER_FIELDS.some((c) => filtros[c].size > 0)
@@ -456,5 +464,35 @@ function bindCompareBtn() {
 function updateCompareBtn() {
     const btn = document.getElementById('compareBtn');
     btn.textContent = `Comparar seleccionados (${selectedCars.length})`;
-    btn.classList.toggle('hidden', selectedCars.length < 2);
+    btn.classList.toggle('hidden', selectedCars.length < 2 || vista === 'mapa');
+}
+
+
+/* =========================================================
+   Vista lista / mapa (extra #12)
+   ========================================================= */
+
+function bindVistaToggle() {
+    document.querySelectorAll('[data-vista]').forEach((btn) => {
+        btn.addEventListener('click', () => cambiarVista(btn.dataset.vista));
+    });
+    let guardada = 'lista';
+    try { guardada = localStorage.getItem(VISTA_KEY) || 'lista'; } catch { /* sin storage */ }
+    if (guardada === 'mapa') cambiarVista('mapa');
+}
+
+function cambiarVista(nueva) {
+    vista = nueva === 'mapa' ? 'mapa' : 'lista';
+    try { localStorage.setItem(VISTA_KEY, vista); } catch { /* sin storage */ }
+
+    document.querySelectorAll('[data-vista]').forEach((btn) => {
+        const activo = btn.dataset.vista === vista;
+        btn.classList.toggle('is-active', activo);
+        btn.setAttribute('aria-pressed', String(activo));
+    });
+    document.getElementById('carsContainer').classList.toggle('hidden', vista === 'mapa');
+    document.getElementById('carsMapWrap').classList.toggle('hidden', vista !== 'mapa');
+    updateCompareBtn();
+
+    if (vista === 'mapa') CarsMap.mostrar(ultimosFiltrados);
 }

@@ -404,3 +404,94 @@
     margin-top: auto;
 }
 
+
+/* ---------- Vista lista / mapa (extra #12) ---------- */
+.cars-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.view-toggle {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-3);
+    border: 1px solid var(--color-border);
+}
+
+.view-toggle-btn {
+    border: 0;
+    background: transparent;
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.view-toggle-btn.is-active {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-xs);
+}
+
+.cars-map-wrap { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.cars-map-status {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+    min-height: 1.3em;
+}
+
+.cars-map {
+    height: 560px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+    z-index: 0; /* que el navbar fijo quede por encima de las capas de Leaflet */
+}
+
+/* Marcador con la cantidad de autos de esa ubicación */
+.map-pin {
+    box-sizing: border-box;
+    background: var(--color-primary);
+    color: #ffffff;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: var(--shadow-md);
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+/* Leaflet fuerza display:block en el ícono, así que el centrado va en el span. */
+.map-pin span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    line-height: 1;
+}
+
+.map-popup { display: flex; flex-direction: column; gap: 0.25rem; min-width: 200px; }
+.map-popup-count { color: var(--color-text-muted); font-size: 0.8rem; }
+.map-popup ul { list-style: none; margin: 0.3rem 0 0; padding: 0; }
+.map-popup li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding: 0.3rem 0;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.85rem;
+}
+.map-popup li span { white-space: nowrap; color: var(--color-text-muted); }
+.map-popup-more { color: var(--color-text-muted); }
+
+@media (max-width: 640px) {
+    .cars-map { height: 420px; }
+}
