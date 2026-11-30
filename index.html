@@ -68,6 +68,27 @@
             </div>
         </section>
 
+        <!-- Extra #20: ranking de lo más buscado (se oculta si todavía no hay datos) -->
+        <section class="container hidden" id="trendingSection" aria-labelledby="trendingTitle">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title" id="trendingTitle" style="margin-bottom: 0.3rem;">🔥 Lo más buscado</h2>
+                    <p class="section-subtitle" style="margin-bottom: 0;">Las marcas y modelos que más buscaron los usuarios en los últimos 30 días.</p>
+                </div>
+            </div>
+            <div class="trending-grid">
+                <div class="trending-card">
+                    <h3>Marcas</h3>
+                    <ol class="trending-list" id="trendingMarcas"></ol>
+                </div>
+                <div class="trending-card">
+                    <h3>Modelos</h3>
+                    <ol class="trending-list" id="trendingModelos"></ol>
+                </div>
+            </div>
+            <p class="trending-terms hidden" id="trendingTerminos"></p>
+        </section>
+
         <section class="features">
             <div class="features-container">
                 <h2 class="section-title">Por qué elegir CATO Group</h2>
@@ -150,7 +171,71 @@
             Layout.init('home');
             adaptHomeCtas();
             loadLatestCars();
+            loadTrending();
         });
+
+        /* ---------- Extra #20: lo más buscado ---------- */
+
+        async function loadTrending() {
+            const section = document.getElementById('trendingSection');
+            let ranking;
+            try {
+                ranking = await apiCall('/busquedas/ranking?dias=30&limite=6');
+            } catch {
+                return; // es un extra: si falla, la sección queda oculta
+            }
+            const marcas = ranking?.marcas || [];
+            const modelos = ranking?.modelos || [];
+            if (!marcas.length && !modelos.length) return;
+
+            renderTrendingList('trendingMarcas', marcas.map((m) => ({
+                nombre: m.marca,
+                total: m.total,
+                disponibles: m.disponibles,
+                query: { marca: m.marca },
+            })));
+            renderTrendingList('trendingModelos', modelos.map((m) => ({
+                nombre: m.marca ? `${m.marca} ${m.modelo}` : m.modelo,
+                total: m.total,
+                disponibles: m.disponibles,
+                query: m.marca ? { marca: m.marca, modelo: m.modelo } : { q: m.modelo },
+            })));
+
+            const terminos = (ranking.terminos || []).slice(0, 5);
+            const p = document.getElementById('trendingTerminos');
+            if (terminos.length) {
+                p.innerHTML = 'También buscan: ' + terminos.map((t) =>
+                    `<a href="${route('cars')}?q=${encodeURIComponent(t.termino)}" class="trending-term">${escapeHtml(t.termino)}</a>`).join(' ');
+                p.classList.remove('hidden');
+            }
+            section.classList.remove('hidden');
+        }
+
+        function renderTrendingList(id, items) {
+            const ol = document.getElementById(id);
+            if (!items.length) {
+                ol.innerHTML = '<li class="trending-empty">Todavía no hay datos.</li>';
+                return;
+            }
+            const max = Math.max(...items.map((i) => i.total));
+            ol.innerHTML = items.map((it, i) => {
+                const pct = Math.max(8, Math.round((it.total / max) * 100));
+                const meta = `${it.total} ${it.total === 1 ? 'búsqueda' : 'búsquedas'} · ${it.disponibles
+                    ? `${it.disponibles} ${it.disponibles === 1 ? 'publicado' : 'publicados'}`
+                    : 'sin unidades publicadas'}`;
+                const contenido = `
+                    <span class="trending-pos">${i + 1}</span>
+                    <span class="trending-body">
+                        <span class="trending-name">${escapeHtml(it.nombre)}</span>
+                        <span class="trending-bar"><span style="width: ${pct}%"></span></span>
+                        <span class="trending-meta">${meta}</span>
+                    </span>`;
+                // Sin unidades publicadas no tiene sentido llevar al catálogo.
+                return it.disponibles
+                    ? `<li><a class="trending-item" href="${route('cars')}?${new URLSearchParams(it.query)}">${contenido}</a></li>`
+                    : `<li><span class="trending-item is-empty">${contenido}</span></li>`;
+            }).join('');
+        }
 
         /**
          * Adapta los dos CTAs secundarios (el del hero arriba y el de la sección

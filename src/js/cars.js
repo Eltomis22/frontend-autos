@@ -48,10 +48,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderNavbar('cars');
     await cargarFavoritos();
     await loadCars();
+    aplicarFiltrosDesdeUrl();
     bindFiltrosListeners();
     bindCompareBtn();
     bindVistaToggle();
     cargarHistorial();
+    cargarTendencias();
 });
 
 
@@ -280,6 +282,7 @@ function aplicarFiltrosYRender() {
         || ['precioMin', 'precioMax', 'anioMin', 'anioMax', 'kmMax'].some((k) => filtros[k] != null);
     document.getElementById('clearFiltersBtn').classList.toggle('hidden', !hayFiltros);
     programarRegistroBusqueda(hayFiltros);
+    pintarTendencias();
 }
 
 function renderResults(cars) {
@@ -610,4 +613,74 @@ function aplicarBusquedaGuardada(guardados = {}) {
     });
     renderFiltrosCategoricos();
     aplicarFiltrosYRender();
+}
+
+
+/* =========================================================
+   Filtros desde la URL y "Lo más buscado" (extra #20)
+   ========================================================= */
+
+/**
+ * Permite llegar al catálogo ya filtrado, por ejemplo desde el ranking del
+ * inicio: cars.html?marca=Fiat&modelo=Cronos o cars.html?q=4x4.
+ * Los valores se emparejan sin distinguir mayúsculas con los del catálogo.
+ */
+function aplicarFiltrosDesdeUrl() {
+    const params = new URLSearchParams(window.location.search);
+    let cambio = false;
+
+    FILTER_FIELDS.forEach((campo) => {
+        const pedidos = params.getAll(campo).map((v) => v.trim().toLowerCase()).filter(Boolean);
+        if (!pedidos.length) return;
+        const existentes = new Map(allCars.map((c) => [String(c[campo] || '').trim().toLowerCase(), String(c[campo] || '').trim()]));
+        pedidos.forEach((p) => {
+            if (existentes.has(p)) {
+                filtros[campo].add(existentes.get(p));
+                cambio = true;
+            }
+        });
+    });
+
+    const q = (params.get('q') || '').trim();
+    if (q) {
+        filtros.search = q.toLowerCase();
+        document.getElementById('searchInput').value = q;
+        cambio = true;
+    }
+
+    if (cambio) {
+        renderFiltrosCategoricos();
+        aplicarFiltrosYRender();
+    }
+}
+
+let marcasTendencia = [];
+
+async function cargarTendencias() {
+    try {
+        const ranking = await apiCall('/busquedas/ranking?dias=30&limite=8');
+        const enCatalogo = new Map(allCars.map((c) => [String(c.marca || '').toLowerCase(), c.marca]));
+        // Solo marcas con autos publicados ahora mismo (si no, el chip daría 0 resultados).
+        marcasTendencia = (ranking?.marcas || [])
+            .map((m) => enCatalogo.get(m.marca.toLowerCase()))
+            .filter(Boolean)
+            .slice(0, 6);
+    } catch {
+        marcasTendencia = [];
+    }
+    pintarTendencias();
+}
+
+function pintarTendencias() {
+    const grupo = document.getElementById('grpTendencias');
+    const cont = document.getElementById('tendenciasChips');
+    if (!grupo || !cont) return;
+    grupo.classList.toggle('hidden', marcasTendencia.length === 0);
+    cont.innerHTML = marcasTendencia.map((marca) => `
+        <button type="button" class="trend-chip ${filtros.marca.has(marca) ? 'is-active' : ''}" data-trend="${escapeHtml(marca)}">
+            ${escapeHtml(marca)}
+        </button>`).join('');
+    cont.querySelectorAll('[data-trend]').forEach((btn) => {
+        btn.addEventListener('click', () => toggleFiltroCategorico('marca', btn.dataset.trend));
+    });
 }

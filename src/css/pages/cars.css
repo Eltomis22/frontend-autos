@@ -562,3 +562,25 @@
 }
 
 .busq-remove:hover { color: var(--color-danger); }
+
+/* ---------- Lo más buscado en el catálogo (extra #20) ---------- */
+.trend-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+
+.trend-chip {
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font: inherit;
+    font-size: 0.83rem;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.trend-chip:hover { border-color: var(--color-border-strong); }
+
+.trend-chip.is-active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #ffffff;
+}

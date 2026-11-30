@@ -19,6 +19,7 @@ Consume la API del backend y ofrece:
 - Gestión del perfil (nombre, contraseña).
 - Notificaciones: campanita en el navbar con avisos de consultas, respuestas y bajas de precio de favoritos.
 - Historial de búsquedas: el catálogo recuerda las últimas búsquedas del usuario y permite repetirlas con un click.
+- Lo más buscado: ranking de marcas y modelos en el inicio y atajos en el catálogo. El catálogo acepta filtros por URL (`cars.html?marca=Fiat&modelo=Cronos`, `?q=4x4`).
 
 ---
 
