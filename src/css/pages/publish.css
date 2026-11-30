@@ -125,3 +125,86 @@
     background: var(--color-danger, #dc2626);
     transform: scale(1.05);
 }
+
+/* ---------- Autocompletar con IA (extra #9) ---------- */
+.ia-detect {
+    margin-bottom: 1.6rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--color-border-strong);
+    background: var(--color-surface-2);
+}
+
+.ia-detect-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+}
+
+.ia-detect-head h3 { margin: 0 0 0.2rem; font-size: 1rem; }
+.ia-detect-head p { margin: 0; color: var(--color-text-muted); font-size: 0.88rem; max-width: 46ch; }
+
+.ia-detect-msg {
+    margin: 0.8rem 0 0;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ia-detect-msg.error { color: var(--color-danger); }
+.ia-detect-msg.warn  { color: var(--color-warning); }
+.ia-detect-msg.ok    { color: var(--color-success); }
+
+.ia-detect-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-border);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+}
+
+.ia-detect-card {
+    margin-top: 0.9rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+}
+
+.ia-detect-datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 0.6rem 1rem;
+    margin: 0;
+}
+
+.ia-detect-datos dt {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+    font-weight: 700;
+}
+
+.ia-detect-datos dd { margin: 0.1rem 0 0; font-weight: 600; }
+
+.ia-detect-comment {
+    margin: 0.7rem 0 0;
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+}
+
+.ia-detect-actions { display: flex; gap: 0.5rem; margin-top: 0.8rem; }
+
+/* Resalta un momento los campos que completó la IA. */
+.is-autofilled {
+    box-shadow: 0 0 0 3px var(--color-success-soft);
+    border-color: var(--color-success) !important;
+    transition: box-shadow 0.3s ease;
+}

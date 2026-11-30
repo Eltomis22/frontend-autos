@@ -31,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     bindPhotoSelector();
+    bindDeteccionIa();
     renderPhotosGrid();
 
     document.getElementById('publishForm').addEventListener('submit', handlePublish);
@@ -59,6 +60,10 @@ function bindPhotoSelector() {
 function addPhotos(fileList) {
     Array.from(fileList || []).forEach((file) => {
         if (!file.type || !file.type.startsWith('image/')) return; // por las dudas
+        // Evita duplicar la misma foto (por ejemplo, la que se usó para la IA).
+        const repetida = selectedPhotos.some((p) => p.file.name === file.name
+            && p.file.size === file.size && p.file.lastModified === file.lastModified);
+        if (repetida) return;
         selectedPhotos.push({
             id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
             file,
@@ -155,6 +160,140 @@ function onPhotoDragEnd() {
         t.classList.remove('is-dragging', 'is-drop-target');
     });
     dragPhotoId = null;
+}
+
+
+/* =========================================================
+   Autocompletar con IA (extra #9)
+   El vendedor elige una foto, se achica en el navegador para que
+   viaje rápido y el backend se la pasa a Gemini, que responde
+   marca, modelo, rango de años, carrocería y color.
+   Nada se completa solo: el vendedor confirma con "Usar estos datos".
+   ========================================================= */
+
+const MAX_LADO_FOTO_IA = 1280;
+
+function bindDeteccionIa() {
+    const btn = document.getElementById('iaDetectBtn');
+    const input = document.getElementById('iaDetectInput');
+    btn.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => {
+        const file = input.files && input.files[0];
+        input.value = '';
+        if (file) detectarConIa(file);
+    });
+}
+
+/** Reduce la foto a máx. 1280 px de lado en JPEG. Si falla, usa el original. */
+async function reducirImagen(file) {
+    try {
+        const bitmap = await createImageBitmap(file);
+        const escala = Math.min(1, MAX_LADO_FOTO_IA / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bitmap.width * escala);
+        canvas.height = Math.round(bitmap.height * escala);
+        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close?.();
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+        return blob || file;
+    } catch {
+        return file;
+    }
+}
+
+async function detectarConIa(file) {
+    const result = document.getElementById('iaDetectResult');
+    const btn = document.getElementById('iaDetectBtn');
+
+    if (!file.type || !file.type.startsWith('image/')) {
+        result.innerHTML = '<p class="ia-detect-msg error">El archivo tiene que ser una imagen.</p>';
+        return;
+    }
+
+    // La foto también va a la galería, así no hay que subirla dos veces.
+    addPhotos([file]);
+
+    setButtonLoading(btn, true, 'Analizando...');
+    result.innerHTML = '<p class="ia-detect-msg"><span class="ia-detect-spinner"></span> La IA está mirando la foto...</p>';
+
+    try {
+        const formData = new FormData();
+        formData.append('imagen', await reducirImagen(file), 'foto.jpg');
+        const det = await apiCall('/ia/detectar-vehiculo', { method: 'POST', body: formData });
+        renderDeteccion(det);
+    } catch (err) {
+        result.innerHTML = `<p class="ia-detect-msg error">${escapeHtml(err.message)}</p>`;
+    } finally {
+        setButtonLoading(btn, false);
+    }
+}
+
+function rangoAnios(det) {
+    if (!det.anioDesde) return null;
+    return det.anioDesde === det.anioHasta ? String(det.anioDesde) : `${det.anioDesde}–${det.anioHasta}`;
+}
+
+function renderDeteccion(det) {
+    const result = document.getElementById('iaDetectResult');
+
+    if (!det || !det.esVehiculo) {
+        result.innerHTML = `<p class="ia-detect-msg error">
+            ${escapeHtml(det?.comentario || 'No se reconoce un auto en la foto.')} Probá con otra foto donde se vea el auto completo.
+        </p>`;
+        return;
+    }
+
+    const pct = Math.round((det.confianza || 0) * 100);
+    const datos = [
+        ['Marca', det.marca],
+        ['Modelo', det.modelo],
+        ['Años', rangoAnios(det)],
+        ['Carrocería', det.carroceria],
+        ['Color', det.color],
+    ].filter(([, v]) => v);
+
+    result.innerHTML = `
+        <div class="ia-detect-card">
+            <dl class="ia-detect-datos">
+                ${datos.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}
+                <div><dt>Confianza</dt><dd>${pct}%</dd></div>
+            </dl>
+            ${det.comentario ? `<p class="ia-detect-comment">${escapeHtml(det.comentario)}</p>` : ''}
+            ${pct < 50 ? '<p class="ia-detect-msg warn">La IA no está muy segura: revisá los datos antes de publicar.</p>' : ''}
+            <div class="ia-detect-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="iaApplyBtn">Usar estos datos</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="iaDismissBtn">Descartar</button>
+            </div>
+        </div>`;
+
+    document.getElementById('iaApplyBtn').addEventListener('click', () => aplicarDeteccion(det));
+    document.getElementById('iaDismissBtn').addEventListener('click', () => { result.innerHTML = ''; });
+}
+
+function aplicarDeteccion(det) {
+    const completar = (id, valor) => {
+        if (valor == null || valor === '') return;
+        const el = document.getElementById(id);
+        el.value = valor;
+        el.classList.add('is-autofilled');
+        setTimeout(() => el.classList.remove('is-autofilled'), 2500);
+    };
+    completar('marca', det.marca);
+    completar('modelo', det.modelo);
+
+    const anio = document.getElementById('anio');
+    if (det.anioDesde && det.anioDesde === det.anioHasta) {
+        completar('anio', det.anioDesde);
+    } else if (det.anioDesde) {
+        // Con un rango no adivinamos: sugerimos y dejamos que el vendedor elija.
+        anio.placeholder = `Entre ${det.anioDesde} y ${det.anioHasta}`;
+    }
+
+    document.getElementById('iaDetectResult').innerHTML = `
+        <p class="ia-detect-msg ok">✓ Datos completados. ${det.anioDesde && det.anioDesde !== det.anioHasta
+            ? `Indicá el año exacto (la IA estima entre ${det.anioDesde} y ${det.anioHasta}).`
+            : 'Revisalos y completá el resto del formulario.'}</p>`;
+    (anio.value ? document.getElementById('kilometraje') : anio).focus();
 }
 
 

@@ -25,6 +25,19 @@
                     <div id="message"></div>
 
                     <form id="publishForm" novalidate>
+                        <!-- Extra #9: la IA reconoce marca, modelo y año desde una foto -->
+                        <section class="ia-detect" aria-labelledby="iaDetectTitle">
+                            <div class="ia-detect-head">
+                                <div>
+                                    <h3 id="iaDetectTitle">✨ Autocompletar con IA</h3>
+                                    <p>Subí una foto del auto (de frente o de costado) y la IA sugiere marca, modelo y año. La foto se suma a tus fotografías.</p>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm" id="iaDetectBtn">📷 Elegir foto</button>
+                            </div>
+                            <input type="file" id="iaDetectInput" accept="image/*" hidden>
+                            <div id="iaDetectResult" aria-live="polite"></div>
+                        </section>
+
                         <h3 style="margin-bottom: 1rem; font-size: 1.05rem;">Datos generales</h3>
                         <div class="form-row">
                             <div class="form-group">
