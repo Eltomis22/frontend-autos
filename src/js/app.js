@@ -141,6 +141,7 @@ function renderNavbar(current = '') {
     }
 
     if (logged) {
+        html += Notificaciones.itemMenu();
         html += link(route('mi-cuenta'), 'Mi cuenta', 'mi-cuenta');
         html += `<li><a href="#" id="logoutLink">Cerrar sesión</a></li>`;
     } else {
@@ -151,10 +152,14 @@ function renderNavbar(current = '') {
     menu.innerHTML = html;
     menu.setAttribute('aria-hidden', String(!menu.classList.contains('open')));
 
+    if (logged) Notificaciones.montar();
+    else Notificaciones.detener();
+
     const logoutLink = document.getElementById('logoutLink');
     if (logoutLink) {
         logoutLink.addEventListener('click', (e) => {
             e.preventDefault();
+            Notificaciones.detener();
             Auth.clear();
             window.location.href = route('index');
         });
@@ -184,6 +189,167 @@ function renderNavbar(current = '') {
         });
     }
 }
+
+/* =========================================================
+   Notificaciones (extra #11)
+   Campanita en el navbar con el contador de avisos sin leer.
+   - El contador se consulta cada 30 s (pausa con la pestaña oculta).
+   - Al abrirla muestra los últimos avisos; tocar uno lo marca como
+     leído y lleva a la página correspondiente.
+   - Si el backend falla, la campanita simplemente no muestra número:
+     nunca rompe el resto de la página.
+   ========================================================= */
+const Notificaciones = (() => {
+    const INTERVALO_MS = 30000;
+    let timer = null;
+    let total = 0;
+    let abierta = false;
+
+    const ICONOS = { consulta_nueva: '💬', respuesta_nueva: '↩️', baja_precio: '📉' };
+    const CAMPANA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+
+    function itemMenu() {
+        return `
+            <li class="nav-notif">
+                <button type="button" class="notif-btn" id="notifBtn" aria-haspopup="true" aria-expanded="false" aria-controls="notifPanel" aria-label="Notificaciones">
+                    ${CAMPANA}<span class="notif-label">Notificaciones</span>
+                    <span class="notif-badge hidden" id="notifBadge"></span>
+                </button>
+                <div class="notif-panel hidden" id="notifPanel" role="region" aria-label="Notificaciones"></div>
+            </li>`;
+    }
+
+    /** "car-detail.html?id=x" → ruta correcta desde la página actual. */
+    function resolverEnlace(enlace) {
+        if (!enlace) return null;
+        const [pagina, query] = String(enlace).split('?');
+        const nombre = pagina.replace(/\.html$/, '');
+        if (!/^[a-z0-9-]+$/.test(nombre)) return null; // solo páginas propias
+        return route(nombre) + (query ? `?${query}` : '');
+    }
+
+    function haceCuanto(fecha) {
+        const seg = Math.max(0, (Date.now() - new Date(fecha).getTime()) / 1000);
+        if (seg < 60) return 'recién';
+        if (seg < 3600) return `hace ${Math.floor(seg / 60)} min`;
+        if (seg < 86400) return `hace ${Math.floor(seg / 3600)} h`;
+        return new Date(fecha).toLocaleDateString('es-AR');
+    }
+
+    function pintarContador() {
+        const badge = document.getElementById('notifBadge');
+        const btn = document.getElementById('notifBtn');
+        if (!badge || !btn) return;
+        badge.textContent = total > 9 ? '9+' : String(total);
+        badge.classList.toggle('hidden', total === 0);
+        btn.setAttribute('aria-label', total ? `Notificaciones: ${total} sin leer` : 'Notificaciones');
+        document.getElementById('navbarToggle')?.classList.toggle('has-unread', total > 0);
+    }
+
+    async function actualizarContador() {
+        if (!Auth.isLoggedIn() || document.hidden) return;
+        try {
+            const r = await apiCall('/notificaciones/no-leidas');
+            total = Number(r?.total) || 0;
+        } catch {
+            total = 0; // sin backend o sin migración: la campanita queda en silencio
+        }
+        pintarContador();
+    }
+
+    async function cargarPanel() {
+        const panel = document.getElementById('notifPanel');
+        panel.innerHTML = '<p class="notif-empty">Cargando…</p>';
+        let lista = [];
+        try {
+            lista = await apiCall('/notificaciones');
+        } catch {
+            panel.innerHTML = '<p class="notif-empty">No se pudieron cargar las notificaciones.</p>';
+            return;
+        }
+        const items = Array.isArray(lista) ? lista : [];
+        panel.innerHTML = `
+            <div class="notif-head">
+                <strong>Notificaciones</strong>
+                ${items.some((n) => !n.leida) ? '<button type="button" class="notif-readall" id="notifReadAll">Marcar todas como leídas</button>' : ''}
+            </div>
+            ${items.length === 0
+                ? '<p class="notif-empty">No tenés notificaciones todavía.</p>'
+                : `<ul class="notif-list">${items.map((n) => `
+                    <li>
+                        <a href="${escapeHtml(resolverEnlace(n.enlace) || '#')}" class="notif-item ${n.leida ? '' : 'is-unread'}" data-notif="${escapeHtml(n.idNotificacion)}">
+                            <span class="notif-icon" aria-hidden="true">${ICONOS[n.tipo] || '🔔'}</span>
+                            <span class="notif-text">
+                                <strong>${escapeHtml(n.titulo)}</strong>
+                                <span>${escapeHtml(n.mensaje)}</span>
+                                <small>${haceCuanto(n.fechaCreacion)}</small>
+                            </span>
+                        </a>
+                    </li>`).join('')}</ul>`}`;
+
+        panel.querySelectorAll('[data-notif]').forEach((a) => {
+            a.addEventListener('click', async (e) => {
+                e.preventDefault();
+                const destino = a.getAttribute('href');
+                try {
+                    await apiCall(`/notificaciones/${a.dataset.notif}/leida`, { method: 'PATCH' });
+                } catch { /* igual navegamos */ }
+                if (destino && destino !== '#') window.location.href = destino;
+                else { cerrar(); actualizarContador(); }
+            });
+        });
+        document.getElementById('notifReadAll')?.addEventListener('click', async () => {
+            try {
+                await apiCall('/notificaciones/leer-todas', { method: 'PATCH' });
+            } catch { /* ignorar */ }
+            total = 0;
+            pintarContador();
+            cargarPanel();
+        });
+    }
+
+    function abrir() {
+        abierta = true;
+        document.getElementById('notifPanel').classList.remove('hidden');
+        document.getElementById('notifBtn').setAttribute('aria-expanded', 'true');
+        cargarPanel();
+    }
+
+    function cerrar() {
+        abierta = false;
+        document.getElementById('notifPanel')?.classList.add('hidden');
+        document.getElementById('notifBtn')?.setAttribute('aria-expanded', 'false');
+    }
+
+    /** Engancha la campanita recién dibujada. Se puede llamar varias veces. */
+    function montar() {
+        const btn = document.getElementById('notifBtn');
+        if (!btn) return;
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (abierta) cerrar(); else abrir();
+        });
+        document.getElementById('notifPanel').addEventListener('click', (e) => e.stopPropagation());
+        abierta = false;
+        pintarContador();
+
+        if (!timer) {
+            actualizarContador();
+            timer = setInterval(actualizarContador, INTERVALO_MS);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) actualizarContador(); });
+            document.addEventListener('click', () => { if (abierta) cerrar(); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && abierta) cerrar(); });
+        }
+    }
+
+    function detener() {
+        clearInterval(timer);
+        timer = null;
+        total = 0;
+    }
+
+    return { itemMenu, montar, detener, actualizar: actualizarContador };
+})();
 
 /* ---------- UI helpers ---------- */
 function showAlert(containerId, text, type = 'info') {

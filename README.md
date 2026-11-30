@@ -17,6 +17,7 @@ Consume la API del backend y ofrece:
   - **Comprador**: guardar vehículos en favoritos, contactar vendedor, historial de consultas.
   - **Vendedor**: publicar, editar, eliminar autos y responder consultas recibidas.
 - Gestión del perfil (nombre, contraseña).
+- Notificaciones: campanita en el navbar con avisos de consultas, respuestas y bajas de precio de favoritos.
 
 ---
 
@@ -26,7 +27,7 @@ Consume la API del backend y ofrece:
 - Sin framework, sin build step, sin bundler
 - Fetch API + `localStorage` para el JWT
 - Tipografía Inter (Google Fonts)
-- Deploy estático en **Netlify** (el backend vive en Render)
+- Deploy estático en **Render**
 
 ---
 
@@ -151,26 +152,15 @@ Queda en `http://localhost:5500`. `app.js` detecta el hostname y apunta al backe
 
 ## Deploy
 
-Desplegado en **Netlify** como sitio estático. La configuración está en [`netlify.toml`](netlify.toml), así que no hay que completar nada a mano:
+Desplegado en **Render** como Static Site.
 
 | Parámetro | Valor |
 |---|---|
-| Repositorio | `frontend-autos` |
-| Base directory | (vacío, la raíz del repo) |
-| Publish directory | `.` |
-| Build command | (vacío, no hay paso de build) |
+| Root directory | `frontend-autos` |
+| Publish directory | `frontend-autos` |
+| Build command | (vacío) |
 
-Pasos para publicarlo:
-
-1. Netlify → **Add new site** → **Import an existing project** → GitHub → `frontend-autos`.
-2. Dejar los valores que propone (los lee de `netlify.toml`) y desplegar.
-3. Copiar la URL que asigna Netlify (`https://<nombre>.netlify.app`) y cargarla en **Render**, en la variable `CORS_ORIGIN` del backend. Sin esto el navegador bloquea las llamadas a la API.
-
-Cada `git push` a `main` vuelve a publicar el sitio solo.
-
-El backend está en Render (`https://cato-group.onrender.com`, constante `PROD_API_BASE` en `src/js/app.js`). En el plan gratuito de Render el servicio se duerme tras 15 minutos sin tráfico y tarda alrededor de un minuto en despertar; para evitarlo hay una tarea en cron-job.org que lo consulta cada 10 minutos.
-
-Funciona igual en **Vercel** o **GitHub Pages** sin cambios. Si cambia el dominio del frontend, actualizar `CORS_ORIGIN` en el backend. Si cambia el backend, actualizar `PROD_API_BASE` en `src/js/app.js`.
+Funciona igual en **Vercel**, **Netlify** o **GitHub Pages** sin cambios. Si cambia el dominio del frontend, actualizar `CORS_ORIGIN` en el backend. Si cambia el backend, actualizar `PROD_API_BASE` en `src/js/app.js`.
 
 ---
 
