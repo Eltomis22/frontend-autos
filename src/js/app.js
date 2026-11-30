@@ -8,9 +8,9 @@
                                   o una etiqueta <script> previa).
      2. localhost / 127.0.0.1   → desarrollo local: http://localhost:3000
      3. cualquier otro host     → producción: se usa la constante PROD_API_BASE
-                                  de abajo. Reemplazala por la URL pública de
-                                  tu backend en Render (sin barra final), p.ej.
-                                  'https://cato-group-api.onrender.com'.
+                                  de abajo, que es la URL pública del backend
+                                  NestJS desplegado en Render (sin barra final).
+                                  El frontend se publica aparte, en Netlify.
    ------------------------------------------------- */
 const PROD_API_BASE = 'https://cato-group.onrender.com';
 

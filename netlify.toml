@@ -1,0 +1,16 @@
+# Configuración de Netlify para el frontend de CATO Group.
+# Es un sitio estático (HTML + CSS + JS sin bundler): no hay paso de build,
+# se publica la raíz del repo tal cual.
+
+[build]
+  publish = "."
+  command = ""
+
+# Encabezados de seguridad básicos para todas las páginas.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=()"
