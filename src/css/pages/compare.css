@@ -46,3 +46,156 @@
     letter-spacing: 0.06em;
 }
 
+
+/* ---------- Comparador avanzado (extra #5) ---------- */
+.compare-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.compare-summary { flex: 1 1 320px; }
+
+.compare-summary-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius-md);
+    background: var(--color-success-soft);
+    border: 1px solid rgba(21, 128, 61, 0.25);
+    color: var(--color-text);
+}
+
+.compare-summary-box span {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+}
+
+.compare-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    user-select: none;
+}
+
+.compare-scroll { overflow-x: auto; }
+
+.compare-table {
+    min-width: 640px;
+    table-layout: fixed; /* columnas parejas aunque una descripción sea larga */
+}
+
+.compare-table thead th.feature-label { width: 170px; }
+
+.compare-table td { vertical-align: top; font-size: 0.93rem; }
+
+.compare-table tr.compare-section th {
+    background: var(--color-surface-3);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+    padding: 0.55rem 1.2rem;
+}
+
+.compare-table tbody tr.compare-section:hover { background: none; }
+
+.compare-car { vertical-align: top; min-width: 180px; }
+
+.compare-car-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    align-items: flex-start;
+}
+
+.compare-car-head img,
+.compare-car-noimg {
+    width: 100%;
+    max-width: 220px;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-3);
+}
+
+.compare-car-noimg {
+    display: grid;
+    place-items: center;
+    font-size: 2rem;
+}
+
+.compare-car-name {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.compare-car-name:hover { text-decoration: underline; }
+
+.compare-score {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-success);
+}
+
+.compare-car-head .btn { padding-left: 0; }
+
+.compare-table td.is-best {
+    background: var(--color-success-soft);
+    font-weight: 600;
+}
+
+.best-mark {
+    margin-left: 0.35rem;
+    color: var(--color-success);
+}
+
+.compare-sub,
+.compare-more {
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+    font-weight: 400;
+}
+
+.compare-obs {
+    margin: 0;
+    padding-left: 1rem;
+    font-weight: 400;
+}
+
+.compare-obs li { margin-bottom: 0.2rem; }
+
+.compare-desc { color: var(--color-text-muted); font-weight: 400; }
+
+.compare-estado {
+    display: inline-block;
+    margin: 0;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.82rem;
+}
+
+.compare-pill {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.compare-pill.bajo  { background: var(--color-success-soft); color: var(--color-success); }
+.compare-pill.medio { background: var(--color-warning-soft); color: var(--color-warning); }
+.compare-pill.sobre { background: var(--color-danger-soft);  color: var(--color-danger); }
+
+.compare-empty {
+    text-align: center;
+    color: var(--color-text-muted);
+    padding: 2rem;
+}

@@ -292,36 +292,6 @@ function renderIaPanel(ia, precioPublicado) {
    ========================================================= */
 
 /**
- * Extra #2 — Estimador de precio (bajo / dentro / sobre el mercado).
- * Compara el precio publicado contra el rango que ya devuelve la IA.
- * Devuelve null si no hay datos suficientes.
- */
-function priceVerdict(precio, ia) {
-    if (!precio || !ia || ia.precioEstimadoMin == null || ia.precioEstimadoMax == null) {
-        return null;
-    }
-    if (precio < ia.precioEstimadoMin) {
-        return {
-            tone: 'bajo',
-            label: '🟢 Bajo el promedio del mercado',
-            detail: 'El precio publicado está por debajo del rango estimado. Posible oportunidad.',
-        };
-    }
-    if (precio > ia.precioEstimadoMax) {
-        return {
-            tone: 'sobre',
-            label: '🔴 Sobrevalorado',
-            detail: 'El precio publicado supera el rango estimado. Conviene negociar o comparar con otras unidades.',
-        };
-    }
-    return {
-        tone: 'medio',
-        label: '🟡 Dentro del promedio',
-        detail: 'El precio publicado coincide con el rango estimado de mercado.',
-    };
-}
-
-/**
  * Extra #19 — Calculadora de costo total del vehículo.
  * Estima patente, seguro y mantenimiento mensual a partir del precio.
  * Las tasas son aproximadas para Argentina y se documentan en el panel

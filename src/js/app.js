@@ -220,6 +220,44 @@ function formatKm(value) {
     return Number(value).toLocaleString('es-AR') + ' km';
 }
 
+/**
+ * Extra #2 — Estimador de precio (bajo / dentro / sobre el mercado).
+ * Compara el precio publicado contra el rango que devuelve la IA.
+ * Lo usan la ficha del vehículo y el comparador.
+ * Los decimales de Postgres llegan como string, por eso se convierten a número.
+ * Devuelve null si no hay datos suficientes.
+ */
+function priceVerdict(precio, ia) {
+    const p = Number(precio);
+    const min = ia ? Number(ia.precioEstimadoMin) : NaN;
+    const max = ia ? Number(ia.precioEstimadoMax) : NaN;
+    if (!p || !ia || ia.precioEstimadoMin == null || ia.precioEstimadoMax == null || isNaN(min) || isNaN(max)) {
+        return null;
+    }
+    if (p < min) {
+        return {
+            tone: 'bajo',
+            rank: 0,
+            label: '🟢 Bajo el promedio del mercado',
+            detail: 'El precio publicado está por debajo del rango estimado. Posible oportunidad.',
+        };
+    }
+    if (p > max) {
+        return {
+            tone: 'sobre',
+            rank: 2,
+            label: '🔴 Sobrevalorado',
+            detail: 'El precio publicado supera el rango estimado. Conviene negociar o comparar con otras unidades.',
+        };
+    }
+    return {
+        tone: 'medio',
+        rank: 1,
+        label: '🟡 Dentro del promedio',
+        detail: 'El precio publicado coincide con el rango estimado de mercado.',
+    };
+}
+
 function escapeHtml(text) {
     if (text == null) return '';
     return String(text)

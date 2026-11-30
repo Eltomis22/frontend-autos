@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Comparar vehículos — CATO Group</title>
-    <meta name="description" content="Compará lado a lado los vehículos seleccionados del catálogo de CATO Group: precio, año, kilometraje, combustible y equipamiento.">
+    <meta name="description" content="Compará lado a lado los vehículos seleccionados del catálogo de CATO Group: precio, valoración de la IA, año, kilometraje, combustible y más.">
     <link rel="stylesheet" href="../css/styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,9 +19,17 @@
         <div class="container">
             <a href="cars.html" class="btn btn-ghost btn-sm" style="margin-bottom: 1rem;">← Volver al catálogo</a>
             <h1 class="section-title">Comparación de vehículos</h1>
-            <p class="section-subtitle">Analizá las principales características de los autos seleccionados.</p>
+            <p class="section-subtitle">Precio, valoración de la IA, uso y características lado a lado. La ★ marca el mejor valor de cada fila.</p>
 
-            <div style="overflow-x: auto;">
+            <div class="compare-toolbar">
+                <div id="compareSummary" class="compare-summary" aria-live="polite"></div>
+                <label class="compare-toggle">
+                    <input type="checkbox" id="soloDiferencias">
+                    Mostrar solo diferencias
+                </label>
+            </div>
+
+            <div class="compare-scroll">
                 <table class="compare-table" id="compareTable">
                     <thead>
                         <tr id="compareHeader"></tr>
