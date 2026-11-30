@@ -1,0 +1,188 @@
+/* ==========================================================
+   pages/dashboard.css — Mis estadísticas (extra #8).
+   ========================================================== */
+
+.dash-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.dash-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin-top: 1.5rem;
+}
+
+/* ---------- Tarjetas de resumen ---------- */
+.dash-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.9rem;
+}
+
+.dash-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.dash-kpi-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+}
+
+.dash-kpi-value {
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-kpi-sub { font-size: 0.82rem; color: var(--color-text-muted); }
+.dash-kpi-sub a { color: var(--color-info); font-weight: 600; }
+
+.dash-highlight {
+    margin: 0;
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--color-success-soft);
+    color: var(--color-text);
+}
+
+.dash-highlight a { font-weight: 700; color: var(--color-text); }
+
+/* ---------- Tarjetas de contenido ---------- */
+.dash-card {
+    padding: 1.2rem 1.3rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.dash-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    margin-bottom: 0.8rem;
+}
+
+.dash-card-head h2 { margin: 0; font-size: 1.05rem; }
+.dash-card-note { font-size: 0.85rem; color: var(--color-text-muted); }
+
+/* ---------- Gráfico ---------- */
+.dash-chart { position: relative; }
+.dash-svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+.dash-grid { stroke: var(--color-border); stroke-width: 1; }
+.dash-grid.is-base { stroke: var(--color-border-strong); }
+
+.dash-axis {
+    font-size: 11px;
+    fill: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-bar { fill: var(--color-primary); }
+.dash-hit { fill: transparent; }
+.dash-day { cursor: default; outline: none; }
+.dash-day.is-hover .dash-hit,
+.dash-day:focus-visible .dash-hit { fill: var(--color-surface-3); }
+
+.dash-tooltip {
+    position: absolute;
+    top: -6px;
+    transform: translate(-50%, -100%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-md);
+    font-size: 0.82rem;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.dash-tooltip span { color: var(--color-text-muted); }
+
+.dash-chart-empty {
+    margin: 0;
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: var(--color-text-muted);
+}
+
+.dash-details { margin-top: 0.8rem; }
+.dash-details summary { cursor: pointer; font-size: 0.88rem; color: var(--color-text-muted); }
+.dash-details .dash-table-wrap { max-height: 280px; margin-top: 0.6rem; }
+
+/* ---------- Tablas ---------- */
+.dash-table-wrap { overflow: auto; }
+
+.dash-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.dash-table-compact { min-width: 0; }
+
+.dash-table th,
+.dash-table td {
+    padding: 0.6rem 0.7rem;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.dash-table thead th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+    background: var(--color-surface-2);
+    position: sticky;
+    top: 0;
+}
+
+.dash-table tbody th { font-weight: 600; }
+.dash-table tbody th a { color: var(--color-text); }
+.dash-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.dash-sub {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+}
+
+.dash-badge {
+    display: inline-block;
+    margin-left: 0.3rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: var(--color-info-soft);
+    color: var(--color-info);
+    font-size: 0.72rem;
+    font-weight: 700;
+}

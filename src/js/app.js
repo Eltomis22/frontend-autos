@@ -132,7 +132,8 @@ function renderNavbar(current = '') {
     if (logged && rol === 'vendedor') {
         html += link(route('publish'), 'Publicar auto', 'publish');
         html += link(route('mis-publicaciones'), 'Mis publicaciones', 'mis-publicaciones');
-        html += link(route('consultas'), 'Consultas recibidas', 'consultas');
+        html += link(route('consultas'), 'Consultas', 'consultas');
+        html += link(route('dashboard'), 'Estadísticas', 'dashboard');
     }
 
     if (logged && rol === 'comprador') {
@@ -154,6 +155,7 @@ function renderNavbar(current = '') {
 
     if (logged) Notificaciones.montar();
     else Notificaciones.detener();
+    ajustarNavbar();
 
     const logoutLink = document.getElementById('logoutLink');
     if (logoutLink) {
@@ -187,6 +189,40 @@ function renderNavbar(current = '') {
             if (toggle) toggle.setAttribute('aria-expanded', 'false');
             menu.setAttribute('aria-hidden', 'true');
         });
+    }
+}
+
+/**
+ * Si los enlaces del menú no entran en una línea, pasa la navbar a modo
+ * compacto (menú desplegable ☰). Se mide al dibujar el menú y al cambiar
+ * el tamaño de la ventana. En el celular (≤ 640 px) siempre es compacta.
+ */
+function ajustarNavbar() {
+    const nav = document.querySelector('.navbar');
+    const contenedor = nav?.querySelector('.navbar-container');
+    const marca = nav?.querySelector('.navbar-brand');
+    const menu = document.getElementById('navbarMenu');
+    if (!nav || !contenedor || !marca || !menu) return;
+
+    const estabaAbierto = menu.classList.contains('open');
+    nav.classList.remove('is-compact');
+    const compacta = window.innerWidth <= 640
+        || menu.scrollWidth > contenedor.clientWidth - marca.offsetWidth - 48;
+    nav.classList.toggle('is-compact', compacta);
+    if (!compacta && estabaAbierto) {
+        menu.classList.remove('open');
+        document.getElementById('navbarToggle')?.setAttribute('aria-expanded', 'false');
+    }
+
+    if (!ajustarNavbar.escuchando) {
+        ajustarNavbar.escuchando = true;
+        let espera = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(espera);
+            espera = setTimeout(ajustarNavbar, 120);
+        });
+        // La tipografía web carga después y cambia el ancho de los textos.
+        document.fonts?.ready.then(ajustarNavbar);
     }
 }
 

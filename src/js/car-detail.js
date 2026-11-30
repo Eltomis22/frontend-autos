@@ -10,7 +10,30 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
     loadCarDetail(carId);
+    registrarVisita(carId);
 });
+
+/**
+ * Extra #8 — Avisa al backend que se abrió esta ficha (para el dashboard
+ * del vendedor). Manda un id anónimo del navegador para no contar dos veces
+ * a la misma persona. Si falla, no afecta nada.
+ */
+function registrarVisita(idVehiculo) {
+    let visitante = null;
+    try {
+        visitante = localStorage.getItem('visitanteId');
+        if (!visitante) {
+            visitante = (crypto.randomUUID && crypto.randomUUID())
+                || `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+            localStorage.setItem('visitanteId', visitante);
+        }
+    } catch { /* sin storage: se manda sin id */ }
+
+    apiCall('/estadisticas/visitas', {
+        method: 'POST',
+        body: JSON.stringify(visitante ? { idVehiculo, visitante } : { idVehiculo }),
+    }).catch(() => { /* las estadísticas son un extra */ });
+}
 
 async function loadCarDetail(id) {
     try {

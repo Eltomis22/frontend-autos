@@ -56,6 +56,7 @@
 @import url('pages/mis-publicaciones.css');
 @import url('pages/mi-cuenta.css');
 @import url('pages/publish.css');
+@import url('pages/dashboard.css');
 
 /* ---------- Responsive (último para ganar cascada) ---------- */
 @import url('base/responsive.css');

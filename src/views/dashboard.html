@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis estadísticas — CATO Group</title>
+    <meta name="description" content="Estadísticas de tus publicaciones en CATO Group: visitas, consultas, favoritos y autos más vistos.">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Header inyectado desde partials/header.html por layout.js -->
+    <div data-include="header"></div>
+
+    <main>
+        <div class="container">
+            <div class="dash-header">
+                <div>
+                    <h1 class="section-title" style="margin-bottom: 0.3rem;">Mis estadísticas</h1>
+                    <p class="section-subtitle" style="margin-bottom: 0;">Cómo les va a tus publicaciones: visitas, consultas y favoritos.</p>
+                </div>
+                <div class="view-toggle" role="group" aria-label="Período">
+                    <button type="button" class="view-toggle-btn" data-dias="7" aria-pressed="false">7 días</button>
+                    <button type="button" class="view-toggle-btn is-active" data-dias="30" aria-pressed="true">30 días</button>
+                    <button type="button" class="view-toggle-btn" data-dias="90" aria-pressed="false">90 días</button>
+                </div>
+            </div>
+
+            <div id="dashContent" class="dash-content">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer inyectado desde partials/footer.html por layout.js -->
+    <div data-include="footer"></div>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/layout.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => Layout.init('dashboard'));
+    </script>
+</body>
+</html>

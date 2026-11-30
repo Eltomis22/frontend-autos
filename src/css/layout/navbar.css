@@ -91,7 +91,8 @@
 .navbar-menu a {
     color: var(--color-text-muted);
     font-weight: 500;
-    padding: 0.55rem 0.95rem;
+    padding: 0.55rem 0.75rem;
+    white-space: nowrap; /* "Mis publicaciones" nunca en dos renglones */
     border-radius: var(--radius-sm);
     transition: all var(--transition);
     font-size: 0.93rem;
@@ -276,15 +277,44 @@
     border: 2px solid #ffffff;
 }
 
-@media (max-width: 900px) {
-    .notif-btn { width: 100%; justify-content: flex-start; padding: 0.55rem 0.95rem; }
-    .notif-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
-    .notif-badge { position: static; }
-    .notif-panel {
-        position: static;
-        width: auto;
-        max-height: 360px;
-        margin-top: 0.3rem;
-        box-shadow: none;
-    }
+/* Campanita dentro del menú desplegable (navbar compacta) */
+.navbar.is-compact .notif-btn { width: 100%; justify-content: flex-start; padding: 0.55rem 0.95rem; }
+.navbar.is-compact .notif-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+.navbar.is-compact .notif-badge { position: static; }
+.navbar.is-compact .notif-panel {
+    position: static;
+    width: auto;
+    max-height: 360px;
+    margin-top: 0.3rem;
+    box-shadow: none;
 }
+
+/* ---------- Navbar compacta (☰) ----------
+   Con sesión iniciada el menú puede tener hasta 9 entradas. Cuando no
+   entran en una línea, app.js (ajustarNavbar) agrega .is-compact y se usa
+   el mismo menú desplegable que en el celular. Así los visitantes, que
+   tienen pocos enlaces, siguen viendo el menú completo en una notebook. */
+.navbar.is-compact .navbar-menu {
+    display: none;
+    position: absolute;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1rem;
+    gap: 0.2rem;
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-md);
+}
+
+.navbar.is-compact .navbar-menu.open {
+    display: flex;
+    z-index: 101;
+}
+
+.navbar.is-compact .navbar-menu a { width: 100%; }
+.navbar.is-compact .navbar-toggle { display: block; }
