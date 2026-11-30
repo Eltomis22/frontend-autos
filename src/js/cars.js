@@ -51,6 +51,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     bindFiltrosListeners();
     bindCompareBtn();
     bindVistaToggle();
+    cargarHistorial();
 });
 
 
@@ -278,6 +279,7 @@ function aplicarFiltrosYRender() {
         || filtros.search
         || ['precioMin', 'precioMax', 'anioMin', 'anioMax', 'kmMax'].some((k) => filtros[k] != null);
     document.getElementById('clearFiltersBtn').classList.toggle('hidden', !hayFiltros);
+    programarRegistroBusqueda(hayFiltros);
 }
 
 function renderResults(cars) {
@@ -495,4 +497,117 @@ function cambiarVista(nueva) {
     updateCompareBtn();
 
     if (vista === 'mapa') CarsMap.mostrar(ultimosFiltrados);
+}
+
+
+/* =========================================================
+   Historial de búsquedas (extra #4)
+   - Cuando el usuario deja de tocar los filtros por 2 segundos, la
+     búsqueda se registra en el backend (con o sin sesión: las anónimas
+     solo cuentan para el ranking de lo más buscado).
+   - Con sesión iniciada, el sidebar muestra las últimas búsquedas y un
+     click las vuelve a aplicar.
+   ========================================================= */
+
+const ESPERA_REGISTRO_MS = 2000;
+let timerRegistro = null;
+let ultimaFirmaRegistrada = null;
+
+/** Convierte el estado de los filtros al formato que espera POST /busquedas. */
+function filtrosAPayload() {
+    const payload = {};
+    if (filtros.search) payload.texto = filtros.search.slice(0, 100);
+    FILTER_FIELDS.forEach((campo) => {
+        if (filtros[campo].size) payload[campo] = [...filtros[campo]].sort();
+    });
+    ['precioMin', 'precioMax', 'anioMin', 'anioMax', 'kmMax'].forEach((k) => {
+        if (filtros[k] != null && Number.isInteger(filtros[k]) && filtros[k] >= 0) payload[k] = filtros[k];
+    });
+    return payload;
+}
+
+function programarRegistroBusqueda(hayFiltros) {
+    clearTimeout(timerRegistro);
+    if (!hayFiltros) return;
+    timerRegistro = setTimeout(registrarBusqueda, ESPERA_REGISTRO_MS);
+}
+
+async function registrarBusqueda() {
+    const payload = filtrosAPayload();
+    const firma = JSON.stringify(payload);
+    if (firma === '{}' || firma === ultimaFirmaRegistrada) return;
+    ultimaFirmaRegistrada = firma;
+    try {
+        await apiCall('/busquedas', { method: 'POST', body: firma });
+        if (Auth.isLoggedIn()) cargarHistorial();
+    } catch (err) {
+        // El historial es un extra: si falla, la búsqueda funciona igual.
+        console.warn('No se pudo registrar la búsqueda:', err.message);
+    }
+}
+
+async function cargarHistorial() {
+    const grupo = document.getElementById('grpHistorial');
+    if (!grupo || !Auth.isLoggedIn()) return;
+    try {
+        const lista = await apiCall('/busquedas/mias');
+        renderHistorial(Array.isArray(lista) ? lista : []);
+    } catch {
+        grupo.classList.add('hidden');
+    }
+}
+
+function renderHistorial(lista) {
+    const grupo = document.getElementById('grpHistorial');
+    const ul = document.getElementById('historialList');
+    grupo.classList.toggle('hidden', lista.length === 0);
+    if (!lista.length) return;
+
+    ul.innerHTML = lista.map((b, i) => `
+        <li class="busq-item">
+            <button type="button" class="busq-apply" data-aplicar="${i}" title="Repetir esta búsqueda">
+                <span aria-hidden="true">🕘</span>
+                <span class="busq-text">${escapeHtml(b.resumen)}</span>
+            </button>
+            <button type="button" class="busq-remove" data-borrar="${escapeHtml(b.idBusqueda)}" aria-label="Quitar del historial">×</button>
+        </li>`).join('');
+
+    ul.querySelectorAll('[data-aplicar]').forEach((btn) => {
+        btn.addEventListener('click', () => aplicarBusquedaGuardada(lista[Number(btn.dataset.aplicar)].filtros));
+    });
+    ul.querySelectorAll('[data-borrar]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            try {
+                await apiCall(`/busquedas/${btn.dataset.borrar}`, { method: 'DELETE' });
+            } catch { /* si falla, se recarga igual */ }
+            cargarHistorial();
+        });
+    });
+
+    const borrarTodo = document.getElementById('borrarHistorialBtn');
+    if (borrarTodo.dataset.ready !== '1') {
+        borrarTodo.dataset.ready = '1';
+        borrarTodo.addEventListener('click', async () => {
+            try {
+                await apiCall('/busquedas/mias', { method: 'DELETE' });
+            } catch { /* ignorar */ }
+            ultimaFirmaRegistrada = null;
+            renderHistorial([]);
+        });
+    }
+}
+
+/** Vuelve a cargar en el sidebar una búsqueda del historial. */
+function aplicarBusquedaGuardada(guardados = {}) {
+    FILTER_FIELDS.forEach((campo) => {
+        filtros[campo] = new Set(Array.isArray(guardados[campo]) ? guardados[campo] : []);
+    });
+    filtros.search = guardados.texto || '';
+    document.getElementById('searchInput').value = filtros.search;
+    ['precioMin', 'precioMax', 'anioMin', 'anioMax', 'kmMax'].forEach((k) => {
+        filtros[k] = guardados[k] != null ? Number(guardados[k]) : null;
+        document.getElementById(k).value = filtros[k] ?? '';
+    });
+    renderFiltrosCategoricos();
+    aplicarFiltrosYRender();
 }

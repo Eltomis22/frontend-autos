@@ -495,3 +495,70 @@
 @media (max-width: 640px) {
     .cars-map { height: 420px; }
 }
+
+/* ---------- Historial de búsquedas (extra #4) ---------- */
+.busq-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.busq-clear {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.busq-clear:hover { color: var(--color-danger); text-decoration: underline; }
+
+.busq-list {
+    list-style: none;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.busq-item {
+    display: flex;
+    align-items: stretch;
+    border-radius: var(--radius-sm);
+}
+
+.busq-item:hover { background: var(--color-surface-3); }
+
+.busq-apply {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 0.4rem 0.3rem;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.86rem;
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.busq-text { overflow-wrap: anywhere; }
+
+.busq-remove {
+    border: 0;
+    background: none;
+    padding: 0 0.5rem;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: var(--color-text-subtle);
+    cursor: pointer;
+}
+
+.busq-remove:hover { color: var(--color-danger); }

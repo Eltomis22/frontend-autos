@@ -39,6 +39,15 @@
                         <input type="text" id="searchInput" placeholder="Marca, modelo, ubicación...">
                     </div>
 
+                    <!-- Extra #4: historial de búsquedas (solo con sesión iniciada) -->
+                    <div class="filter-group hidden" id="grpHistorial">
+                        <div class="busq-head">
+                            <h4 class="filter-group-title">Búsquedas recientes</h4>
+                            <button type="button" class="busq-clear" id="borrarHistorialBtn">Borrar todo</button>
+                        </div>
+                        <ul class="busq-list" id="historialList"></ul>
+                    </div>
+
                     <!-- Las listas categóricas se completan desde JS con counts.
                          Cada item es <button data-filter="marca" data-value="Toyota">. -->
                     <div class="filter-group" id="grpUbicacion">
