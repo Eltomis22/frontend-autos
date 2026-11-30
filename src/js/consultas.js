@@ -1,5 +1,6 @@
 /* =========================================================
-   Bandeja de consultas del vendedor con conversación ida y vuelta.
+   Bandeja de consultas del vendedor: chat con cada comprador.
+   Se actualiza sola (ChatEnVivo, en consultas-thread.js).
    Requiere app.js y consultas-thread.js.
    ========================================================= */
 
@@ -24,28 +25,34 @@ document.addEventListener('DOMContentLoaded', () => {
     loadConsultas();
 });
 
-async function loadConsultas() {
+function loadConsultas() {
     const container = document.getElementById('consultasContainer');
-    try {
-        const consultas = await apiCall('/consultas/recibidas');
-        if (!Array.isArray(consultas) || consultas.length === 0) {
+    ChatEnVivo.iniciar({
+        container,
+        fetch: () => apiCall('/consultas/recibidas'),
+        render: (consultas) => renderLista(container, consultas),
+        onError: (err) => {
+            console.error('Error cargando consultas:', err);
             container.innerHTML = Components.emptyState({
-                icon: '📭',
-                title: 'Todavía no tenés consultas',
-                message: 'Cuando un comprador envíe un mensaje por alguna de tus publicaciones, lo vas a ver acá.',
+                icon: '⚠️',
+                title: 'No se pudieron cargar las consultas',
+                message: err.message,
             });
-            return;
-        }
-        container.innerHTML = consultas.map(renderConsulta).join('');
-        attachHandlers(container);
-    } catch (err) {
-        console.error('Error cargando consultas:', err);
+        },
+    });
+}
+
+function renderLista(container, consultas) {
+    if (consultas.length === 0) {
         container.innerHTML = Components.emptyState({
-            icon: '⚠️',
-            title: 'No se pudieron cargar las consultas',
-            message: err.message,
+            icon: '📭',
+            title: 'Todavía no tenés consultas',
+            message: 'Cuando un comprador envíe un mensaje por alguna de tus publicaciones, lo vas a ver acá al instante.',
         });
+        return;
     }
+    container.innerHTML = consultas.map(renderConsulta).join('');
+    attachHandlers(container);
 }
 
 /**
@@ -84,26 +91,7 @@ function attachHandlers(container) {
     container.querySelectorAll('[data-marcar-leida]').forEach((btn) => {
         btn.addEventListener('click', () => marcarLeida(btn.dataset.marcarLeida, btn));
     });
-
-    container.querySelectorAll('form.thread-reply').forEach((form) => {
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const idConsulta = form.dataset.replyFor;
-            const textarea = form.querySelector('textarea');
-            const mensaje = textarea.value.trim();
-            const btn = form.querySelector('button[type="submit"]');
-            if (!mensaje) return;
-
-            try {
-                await enviarRespuesta(idConsulta, mensaje, btn);
-                textarea.value = '';
-                showAlert('feedback', 'Respuesta enviada.', 'success');
-                await loadConsultas();
-            } catch (err) {
-                showAlert('feedback', 'No se pudo enviar: ' + err.message, 'error');
-            }
-        });
-    });
+    bindReplyForms(container, { onSent: ChatEnVivo.refrescar });
 }
 
 async function marcarLeida(idConsulta, btn) {
@@ -111,7 +99,7 @@ async function marcarLeida(idConsulta, btn) {
     try {
         await apiCall(`/consultas/${idConsulta}/leida`, { method: 'PATCH' });
         showAlert('feedback', 'Consulta marcada como leída.', 'success');
-        await loadConsultas();
+        await ChatEnVivo.refrescar();
     } catch (err) {
         showAlert('feedback', 'No se pudo actualizar: ' + err.message, 'error');
         setButtonLoading(btn, false);
