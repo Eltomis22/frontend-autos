@@ -28,6 +28,35 @@ const API_BASE = (() => {
 })();
 
 /* ---------- Storage helpers ---------- */
+/**
+ * Reglas de las fotos de los autos (las mismas que valida el backend):
+ * JPG, PNG o WebP, hasta 10 MB cada una, 10 por vez y 15 por auto.
+ */
+const Fotos = {
+    TIPOS: ['image/jpeg', 'image/png', 'image/webp'],
+    MAX_BYTES: 10 * 1024 * 1024,
+    MAX_POR_VEZ: 10,
+    MAX_POR_AUTO: 15,
+
+    /** Separa las fotos válidas y devuelve un aviso por las que se descartan. */
+    filtrar(fileList, cupo) {
+        const aceptadas = [];
+        const avisos = [];
+        for (const f of Array.from(fileList || [])) {
+            if (!this.TIPOS.includes(f.type)) {
+                avisos.push(`"${f.name}" no es JPG, PNG ni WebP.`);
+            } else if (f.size > this.MAX_BYTES) {
+                avisos.push(`"${f.name}" pesa más de 10 MB.`);
+            } else if (aceptadas.length >= cupo) {
+                avisos.push(`"${f.name}" no se agregó: se alcanzó el máximo de fotos.`);
+            } else {
+                aceptadas.push(f);
+            }
+        }
+        return { aceptadas, avisos };
+    },
+};
+
 const Auth = {
     getToken: () => localStorage.getItem('token'),
     getRol:   () => localStorage.getItem('rol'),

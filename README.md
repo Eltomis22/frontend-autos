@@ -139,25 +139,9 @@ El token JWT se guarda en `localStorage` con el objeto `Auth` (`Auth.isLoggedIn(
 
 ## Valoración automática del vehículo
 
-La ficha del auto (`car-detail.html`) incluye un panel con: **estado general**, **observaciones**, **rango de precio de mercado** y **confianza**. Lo genera el backend (ver README del backend para el detalle).
+La ficha del auto (`car-detail.html`) incluye un panel con: **estado general**, **observaciones**, **rango de precio de mercado** y si el precio publicado está dentro, arriba o abajo de ese rango. Lo genera el backend con Gemini (ver la documentación de IA del backend).
 
-Desde el frontend, en `car-detail.js`:
-
-```javascript
-const car = await apiCall(`/vehiculos/${id}`);
-
-let iaAnalysis = null;
-try {
-  iaAnalysis = await apiCall(`/ia/analizar/${id}`);
-} catch {
-  // La valoración es opcional: si falla, la ficha se muestra igual.
-}
-
-displayCarDetail(car, iaAnalysis);
-```
-
-`renderIaPanel(iaAnalysis)` arma el bloque. Si no hay análisis, aparece un placeholder en vez de romper la página.
-
+En `car-detail.js`, la valoración **no frena la ficha**: primero se muestra todo lo demás con un panel "Analizando las fotos con IA…", y `cargarValoracion()` lo reemplaza cuando llega la respuesta (Gemini puede tardar varios segundos la primera vez). Si la respuesta es de respaldo (`fuente: "heuristica"`), el panel lo avisa. El vendedor dueño del auto ve además el botón "🔄 Volver a analizar".
 ---
 
 ## Navbar por rol

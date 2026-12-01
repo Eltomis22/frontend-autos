@@ -34,7 +34,7 @@
                                 </div>
                                 <button type="button" class="btn btn-secondary btn-sm" id="iaDetectBtn">📷 Elegir foto</button>
                             </div>
-                            <input type="file" id="iaDetectInput" accept="image/*" hidden>
+                            <input type="file" id="iaDetectInput" accept="image/jpeg,image/png,image/webp" hidden>
                             <div id="iaDetectResult" aria-live="polite"></div>
                         </section>
 
@@ -136,11 +136,12 @@
                             <button type="button" class="btn btn-ghost" id="addPhotosBtn">
                                 + Agregar fotos
                             </button>
-                            <input type="file" id="imagenes" multiple accept="image/*" hidden aria-describedby="photosHint">
+                            <input type="file" id="imagenes" multiple accept="image/jpeg,image/png,image/webp" hidden aria-describedby="photosHint">
 
                             <p class="form-hint" id="photosHint">
-                                Podés agregar fotos en distintos pasos. Arrastrá las miniaturas para
-                                reordenarlas — la primera se usa como portada.
+                                Hasta 10 fotos JPG, PNG o WebP de hasta 10 MB cada una. Podés agregarlas
+                                en distintos pasos y arrastrar las miniaturas para reordenarlas — la
+                                primera se usa como portada.
                             </p>
                         </div>
 

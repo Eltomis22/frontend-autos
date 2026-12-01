@@ -41,8 +41,9 @@ async function loadCarDetail(id) {
 
         // Estos fetches son OPCIONALES — si fallan no rompemos la página,
         // simplemente no mostramos el panel correspondiente.
-        const [iaAnalysis, historial, duplicados, relacionados, esFavorito, calificacionAuto, resumenVendedor, subasta, consejos] = await Promise.all([
-            apiCall(`/ia/analizar/${id}`).catch(() => null),
+        // La valoración con IA NO está acá: si Gemini tarda (hasta ~30 s la
+        // primera vez), la ficha quedaba en blanco. Se carga aparte, después.
+        const [historial, duplicados, relacionados, esFavorito, calificacionAuto, resumenVendedor, subasta, consejos] = await Promise.all([
             apiCall(`/vehiculos/${id}/historial-precio`).catch(() => []),
             apiCall(`/vehiculos/${id}/duplicados`).catch(() => []),
             apiCall(`/vehiculos/${id}/relacionados`).catch(() => []),
@@ -64,7 +65,7 @@ async function loadCarDetail(id) {
             apiCall(`/asesor/recomendaciones?vehiculo=${id}&limite=3`).catch(() => []),
         ]);
 
-        displayCarDetail(car, iaAnalysis, {
+        displayCarDetail(car, null, {
             historial,
             duplicados,
             relacionados,
@@ -161,7 +162,7 @@ function displayCarDetail(car, ia, extras = {}) {
                     ${spec('Transmisión', car.transmision)}
                 </div>
 
-                ${renderIaPanel(ia, Number(car.precio))}
+                <div id="iaPanel">${renderIaCargando()}</div>
             </div>
         </div>
 
@@ -226,6 +227,7 @@ function displayCarDetail(car, ia, extras = {}) {
 
     bindFormCalificacion(car.idVehiculo, car.idVendedor);
     if (subasta) bindPanelSubasta(car.idVehiculo, subasta);
+    cargarValoracion(car);
 
     // Formulario de contacto real — persiste la consulta en el backend (POST /consultas).
     // Si el auto está vendido el formulario no existe.
@@ -1124,4 +1126,63 @@ function renderConsejosAsesor(consejos) {
                 ${consejos.map((r) => Components.recomendacionCard(r, { compacta: true })).join('')}
             </div>
         </section>`;
+}
+
+
+/* =========================================================
+   Valoración con IA: se carga después de mostrar la ficha
+   ========================================================= */
+function renderIaCargando(texto = 'Analizando las fotos con IA…') {
+    return `
+        <div class="ia-panel ia-panel-cargando" aria-busy="true">
+            <div class="ia-panel-header">
+                <span class="ia-badge">CATO Group</span>
+                <h3>Valoración del vehículo</h3>
+            </div>
+            <div class="ia-cargando"><div class="spinner"></div><span>${escapeHtml(texto)}</span></div>
+        </div>`;
+}
+
+function esDuenoDelAuto(car) {
+    const user = Auth.getUser();
+    return Auth.getRol() === 'vendedor' && user && String(user.idUsuario) === String(car.idVendedor);
+}
+
+async function cargarValoracion(car, { forzar = false } = {}) {
+    const cont = document.getElementById('iaPanel');
+    if (!cont) return;
+    let ia = null;
+    let error = null;
+    try {
+        ia = forzar
+            ? await apiCall(`/ia/analizar/${car.idVehiculo}`, { method: 'POST' })
+            : await apiCall(`/ia/analizar/${car.idVehiculo}`);
+    } catch (err) {
+        error = err;
+    }
+    // Si mientras tanto se navegó o se recargó la ficha, no pisamos nada.
+    if (!document.body.contains(cont)) return;
+
+    cont.innerHTML = renderIaPanel(ia, Number(car.precio));
+    const panel = cont.querySelector('.ia-panel');
+    if (!panel) return;
+
+    if (ia && ia.fuente === 'heuristica') {
+        panel.insertAdjacentHTML('beforeend', `
+            <p class="ia-respaldo">
+                ⚠️ Estimación aproximada: el servicio de IA no estaba disponible.
+                Se vuelve a intentar automáticamente en unos minutos.
+            </p>`);
+    }
+    if (error && forzar) {
+        panel.insertAdjacentHTML('beforeend', `<p class="ia-respaldo">${escapeHtml(error.message)}</p>`);
+    }
+    if (esDuenoDelAuto(car)) {
+        panel.insertAdjacentHTML('beforeend', `
+            <button type="button" class="btn btn-ghost btn-sm ia-reanalizar" id="iaReanalizar">🔄 Volver a analizar</button>`);
+        document.getElementById('iaReanalizar').addEventListener('click', () => {
+            cont.innerHTML = renderIaCargando('Pidiendo un análisis nuevo a la IA…');
+            cargarValoracion(car, { forzar: true });
+        });
+    }
 }

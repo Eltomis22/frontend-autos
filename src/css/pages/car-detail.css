@@ -881,3 +881,34 @@
 .seller-card .seller-perfil-link:hover {
     text-decoration: underline;
 }
+
+/* ---------- Valoración con IA: carga, respaldo y reanalizar ---------- */
+.ia-cargando {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.6rem 0 0.2rem;
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+}
+
+.ia-cargando .spinner {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border-width: 3px;
+}
+
+.ia-respaldo {
+    margin: 0.9rem 0 0;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-md);
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+.ia-reanalizar {
+    margin-top: 0.8rem;
+}

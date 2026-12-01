@@ -58,8 +58,9 @@ function bindPhotoSelector() {
 }
 
 function addPhotos(fileList) {
-    Array.from(fileList || []).forEach((file) => {
-        if (!file.type || !file.type.startsWith('image/')) return; // por las dudas
+    const { aceptadas, avisos } = Fotos.filtrar(fileList, Fotos.MAX_POR_VEZ - selectedPhotos.length);
+    if (avisos.length) showAlert('message', avisos.join(' '), 'error');
+    aceptadas.forEach((file) => {
         // Evita duplicar la misma foto (por ejemplo, la que se usó para la IA).
         const repetida = selectedPhotos.some((p) => p.file.name === file.name
             && p.file.size === file.size && p.file.lastModified === file.lastModified);

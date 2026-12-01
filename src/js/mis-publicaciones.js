@@ -358,10 +358,11 @@ async function borrarFotoEdicion(idImagen) {
 
 async function subirFotosEdicion(fileList) {
     const idVehiculo = document.getElementById('editId').value;
-    const files = Array.from(fileList).filter((f) => f.type?.startsWith('image/'));
-    if (files.length === 0) return;
-
     clearAlert('editFeedback');
+    const cupo = Math.min(Fotos.MAX_POR_VEZ, Fotos.MAX_POR_AUTO - editPhotos.length);
+    const { aceptadas: files, avisos } = Fotos.filtrar(fileList, cupo);
+    if (avisos.length) showAlert('editFeedback', avisos.join(' '), 'error');
+    if (files.length === 0) return;
     const formData = new FormData();
     files.forEach((f) => formData.append('imagenes', f));
 
