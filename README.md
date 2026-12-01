@@ -4,6 +4,10 @@ Sitio web público de **CATO Group — Agencia Multimarca**: plataforma de compr
 
 > Trabajo Práctico de Ingeniería Web II — UNDEF, 2026.
 
+**Sitio publicado:** https://cato-group.netlify.app · **API:** https://cato-group.onrender.com · **Backend:** https://github.com/Eltomis22/backend-autos-proyecto
+
+La documentación completa del sistema (arquitectura, modelo de datos, endpoints, integración con IA, tabla de los 20 extras y guion de la demo) está en el [repositorio del backend](https://github.com/Eltomis22/backend-autos-proyecto#documentación).
+
 ---
 
 ## ¿Qué hace?
@@ -27,6 +31,27 @@ Consume la API del backend y ofrece:
 - Dashboard del vendedor (Estadísticas): visitas por día, consultas, favoritos, tasa de consulta y rendimiento de cada publicación.
 - Recomendados para vos: en el inicio, autos sugeridos según búsquedas, favoritos y consultas, cada uno con el motivo.
 - Lo más buscado: ranking de marcas y modelos en el inicio y atajos en el catálogo. El catálogo acepta filtros por URL (`cars.html?marca=Fiat&modelo=Cronos`, `?q=4x4`).
+- Además: vista mapa del catálogo (Leaflet + OpenStreetMap), chat de consultas que se actualiza en vivo, autocompletar marca y modelo con IA al publicar, reportes de publicaciones y aviso de fotos repetidas.
+
+---
+
+## Páginas
+
+| Página | Quién | Qué tiene |
+|---|---|---|
+| `index.html` | Todos | Últimas publicaciones, recomendados, lo más buscado, mejores vendedores y consejos del asesor |
+| `cars.html` | Todos | Catálogo con filtros, historial de búsquedas y vista mapa |
+| `car-detail.html` | Todos | Ficha: fotos, valoración con IA, costos, financiación, historial de precios, subasta, calificación, consejos del asesor y consulta |
+| `compare.html` | Todos | Comparador lado a lado |
+| `subastas.html` | Todos | Subastas activas y, para compradores, "Mis ofertas" |
+| `vendedores.html` / `vendedor.html` | Todos | Ranking de vendedores y perfil público de cada uno |
+| `consejos.html` | Todos | Recomendaciones de los asesores |
+| `login.html` / `register.html` | Visitantes | Ingreso y registro con los tres roles |
+| `mis-favoritos.html` / `mis-consultas.html` | Comprador | Favoritos y consultas enviadas |
+| `publish.html` / `mis-publicaciones.html` | Vendedor | Publicar (precio fijo o subasta), editar, marcar vendido |
+| `consultas.html` / `dashboard.html` | Vendedor | Consultas recibidas y estadísticas |
+| `asesor.html` | Asesor | Panel de mercado y gestión de recomendaciones |
+| `mi-cuenta.html` | Con sesión | Perfil y cambio de contraseña |
 
 ---
 
@@ -46,6 +71,7 @@ Consume la API del backend y ofrece:
 frontend-autos/
 ├── index.html              Landing (única página en la raíz)
 ├── README.md
+├── netlify.toml            Configuración del deploy en Netlify
 ├── .gitignore
 └── src/
     ├── assets/             logo.svg
@@ -54,14 +80,16 @@ frontend-autos/
     │   ├── base/                   reset, variables, typography, utilities, responsive
     │   ├── layout/                 navbar, container, section, auth-layout, footer
     │   ├── components/             buttons, surface, cards, forms, alerts, states, modal, password-toggle, thread, favorito
-    │   └── pages/                  home, cars, car-detail, compare, consultas, mis-publicaciones, mi-cuenta
+    │   └── pages/                  home, cars, car-detail, compare, consultas, mis-publicaciones, mi-cuenta,
+    │                               publish, dashboard, vendedores, subastas, asesor
     ├── js/
     │   ├── app.js                  Helpers compartidos (apiCall, Auth, route, renderNavbar)
     │   ├── components.js           Renderizado de componentes reutilizables de la UI (cards, states)
     │   ├── layout.js               Inyección dinámica de header y footer
-    │   ├── consultas-thread.js     Render del hilo (reutilizado en consultas y mis-consultas)
-    │   └── <página>.js             Lógica específica de cada HTML
-    └── views/                      Resto de los HTML (cars, login, publish, etc.)
+    │   ├── consultas-thread.js     Render del hilo y chat en vivo (consultas y mis-consultas)
+    │   ├── cars-map.js             Vista mapa del catálogo (Leaflet)
+    │   └── <página>.js             Lógica específica de cada HTML (ver la tabla de Páginas)
+    └── views/                      Resto de los HTML (ver la tabla de Páginas) y partials/ (header, footer)
 ```
 
 `index.html` vive en la raíz porque es la URL de entrada del sitio; el resto de las vistas está en `src/views/`.
@@ -136,9 +164,12 @@ displayCarDetail(car, iaAnalysis);
 
 `renderNavbar()` en `app.js` detecta sesión y rol, y cambia los links:
 
-- **No logueado**: Inicio · Buscar autos · Iniciar sesión · Registrarme
-- **Comprador**: Inicio · Buscar autos · Mis favoritos · Mis consultas · Mi cuenta · Cerrar sesión
-- **Vendedor**: Inicio · Buscar autos · Publicar auto · Mis publicaciones · Consultas recibidas · Mi cuenta · Cerrar sesión
+- **No logueado**: Inicio · Buscar autos · Subastas · Iniciar sesión · Registrarme
+- **Comprador**: Inicio · Buscar autos · Subastas · Mis favoritos · Mis consultas · 🔔 · Mi cuenta · Cerrar sesión
+- **Vendedor**: Inicio · Buscar autos · Publicar auto · Mis publicaciones · Consultas · Estadísticas · 🔔 · Mi cuenta · Cerrar sesión
+- **Asesor**: Inicio · Buscar autos · Panel del asesor · Consejos · 🔔 · Mi cuenta · Cerrar sesión
+
+Si los enlaces no entran en una sola línea, el menú pasa a modo compacto (`ajustarNavbar()`). Mejores vendedores, Subastas y Consejos también están en el pie de página.
 
 Las páginas protegidas redirigen a `login.html` si `Auth.isLoggedIn()` es `false`.
 
@@ -161,15 +192,15 @@ Queda en `http://localhost:5500`. `app.js` detecta el hostname y apunta al backe
 
 ## Deploy
 
-Desplegado en **Render** como Static Site.
+Desplegado en **Netlify** (https://cato-group.netlify.app), conectado al repositorio: cada push a `main` se publica solo. La configuración está en [`netlify.toml`](netlify.toml):
 
 | Parámetro | Valor |
 |---|---|
-| Root directory | `frontend-autos` |
-| Publish directory | `frontend-autos` |
-| Build command | (vacío) |
+| Publish directory | `.` (la raíz del repo) |
+| Build command | (vacío: no hay bundler) |
+| Encabezados | `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` |
 
-Funciona igual en **Vercel**, **Netlify** o **GitHub Pages** sin cambios. Si cambia el dominio del frontend, actualizar `CORS_ORIGIN` en el backend. Si cambia el backend, actualizar `PROD_API_BASE` en `src/js/app.js`.
+Funciona igual en **Vercel** o **GitHub Pages** sin cambios. Si cambia el dominio del frontend, actualizar `CORS_ORIGIN` en el backend. Si cambia el backend, actualizar `PROD_API_BASE` en `src/js/app.js`.
 
 ---
 
