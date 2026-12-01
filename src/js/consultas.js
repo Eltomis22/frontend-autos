@@ -70,7 +70,7 @@ function renderConsulta(c) {
         : `<span class="consulta-badge pendiente">Nueva</span>`;
 
     const emailLink = comprador.email
-        ? `<a href="mailto:${encodeURIComponent(comprador.email)}?subject=${encodeURIComponent('Consulta por ' + vehiculoTitle)}" class="consulta-contact">✉ ${escapeHtml(comprador.email)}</a>`
+        ? `<a href="mailto:${escapeHtml(comprador.email)}?subject=${encodeURIComponent('Consulta por ' + vehiculoTitle)}" class="consulta-contact">✉ ${escapeHtml(comprador.email)}</a>`
         : '';
 
     const footer = `

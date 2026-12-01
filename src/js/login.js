@@ -7,7 +7,20 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
     document.getElementById('loginForm').addEventListener('submit', handleLogin);
+    if (new URLSearchParams(window.location.search).get('sesion') === 'vencida') {
+        showAlert('message', 'Tu sesión venció. Volvé a iniciar sesión.', 'error');
+    }
 });
+
+/**
+ * A dónde volver después de iniciar sesión (cuando la sesión venció en otra
+ * página). Solo rutas del mismo sitio: "/..." pero no "//otro-sitio.com".
+ */
+function destinoTrasLogin(rol) {
+    const volver = new URLSearchParams(window.location.search).get('volver');
+    if (volver && volver.startsWith('/') && !volver.startsWith('//')) return volver;
+    return rol === 'asesor' ? 'asesor.html' : 'cars.html';
+}
 
 async function handleLogin(e) {
     e.preventDefault();
@@ -38,7 +51,7 @@ async function handleLogin(e) {
         Auth.setSession(token, rol, user);
         showAlert('message', 'Sesión iniciada. Redirigiendo...', 'success');
         // El asesor entra directo a su panel (extra #17).
-        setTimeout(() => window.location.href = rol === 'asesor' ? 'asesor.html' : 'cars.html', 700);
+        setTimeout(() => window.location.href = destinoTrasLogin(rol), 700);
     } catch (err) {
         showAlert('message', 'No se pudo iniciar sesión: ' + err.message, 'error');
     } finally {

@@ -319,6 +319,8 @@ function renderIaPanel(ia, precioPublicado) {
 
     const bullets = typeof ia.danosVisibles === 'string'
         ? ia.danosVisibles.split('|').map(s => s.trim()).filter(Boolean)
+            // Gemini a veces las escribe en minúscula ("sin daños…").
+            .map(s => s.charAt(0).toLocaleUpperCase('es-AR') + s.slice(1))
         : [];
 
     // Veredicto sobre el precio publicado vs el rango estimado por la IA.

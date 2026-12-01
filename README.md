@@ -137,6 +137,11 @@ El token JWT se guarda en `localStorage` con el objeto `Auth` (`Auth.isLoggedIn(
 
 ---
 
+## Sesión vencida y reintentos
+
+- **Sesión vencida:** la sesión dura 7 días. Si un pedido responde 401 con una sesión iniciada, `apiCall()` (en `app.js`) borra la sesión y lleva al login con el aviso "Tu sesión venció". Después de entrar, vuelve a la página donde estabas (solo si es una ruta del mismo sitio). No aplica a `/auth/*`, donde un 401 significa contraseña incorrecta.
+- **Publicar con falla en las fotos:** si el auto se creó pero falló la subida de fotos, el botón pasa a "Reintentar subir las fotos" y el reintento sube solo las fotos, sin crear otro aviso.
+
 ## Valoración automática del vehículo
 
 La ficha del auto (`car-detail.html`) incluye un panel con: **estado general**, **observaciones**, **rango de precio de mercado** y si el precio publicado está dentro, arriba o abajo de ese rango. Lo genera el backend con Gemini (ver la documentación de IA del backend).

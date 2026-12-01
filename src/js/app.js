@@ -91,6 +91,14 @@ async function apiCall(endpoint, options = {}) {
 
     const response = await fetch(url, { ...options, headers });
 
+    // Sesión vencida (el token dura 7 días): antes la interfaz seguía
+    // mostrando al usuario logueado y todo fallaba. Se cierra la sesión y se
+    // lleva al login. No aplica a /auth/* (ahí un 401 es "clave incorrecta").
+    if (response.status === 401 && token && !endpoint.startsWith('/auth/')) {
+        sesionVencida();
+        throw new Error('Tu sesión venció. Volvé a iniciar sesión.');
+    }
+
     if (!response.ok) {
         let msg = `Error ${response.status}`;
         try {
@@ -102,6 +110,15 @@ async function apiCall(endpoint, options = {}) {
 
     if (response.status === 204) return null;
     return response.json();
+}
+
+let redirigiendoAlLogin = false;
+function sesionVencida() {
+    if (redirigiendoAlLogin) return; // varios pedidos pueden fallar a la vez
+    redirigiendoAlLogin = true;
+    Auth.clear();
+    const volver = encodeURIComponent(window.location.pathname + window.location.search);
+    window.location.href = `${route('login')}?sesion=vencida&volver=${volver}`;
 }
 
 /* ---------- Route helper (location-aware) ----------
@@ -517,7 +534,8 @@ function escapeHtml(text) {
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 /* ---------- Toggle de visibilidad en inputs de contraseña ----------

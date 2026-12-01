@@ -15,6 +15,8 @@
 
 /* ---------- Estado del selector de fotos ---------- */
 let selectedPhotos = []; // [{ id, file, url }]
+/** id del auto ya creado cuando falló la subida de fotos (para reintentar sin duplicar). */
+let vehiculoCreado = null;
 let dragPhotoId = null;
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -358,21 +360,37 @@ async function handlePublish(e) {
 
     try {
         // 1. Crear el vehículo
-        const nuevo = await apiCall('/vehiculos', {
-            method: 'POST',
-            body: JSON.stringify(datos),
-        });
-        const idVehiculo = nuevo.idVehiculo;
+        // Si en un intento anterior el auto se creó pero fallaron las fotos,
+        // no se crea otro aviso: solo se reintentan las fotos.
+        if (!vehiculoCreado) {
+            const nuevo = await apiCall('/vehiculos', {
+                method: 'POST',
+                body: JSON.stringify(datos),
+            });
+            vehiculoCreado = nuevo.idVehiculo;
+        }
+        const idVehiculo = vehiculoCreado;
 
         // 2. Subir las fotos del usuario, EN EL ORDEN ELEGIDO.
         if (selectedPhotos.length > 0 && idVehiculo) {
             const formData = new FormData();
             selectedPhotos.forEach((p) => formData.append('imagenes', p.file));
-            await apiCall(`/vehiculos/${idVehiculo}/imagenes`, {
-                method: 'POST',
-                body: formData,
-            });
+            try {
+                await apiCall(`/vehiculos/${idVehiculo}/imagenes`, {
+                    method: 'POST',
+                    body: formData,
+                });
+            } catch (err) {
+                // setButtonLoading(btn, false) restaura este texto en el finally.
+                btn.dataset.originalText = 'Reintentar subir las fotos';
+                showAlert('message',
+                    `El auto ya quedó publicado, pero las fotos no se subieron: ${err.message} ` +
+                    'Tocá "Reintentar subir las fotos" (no se crea otro aviso) o agregalas después desde Mis publicaciones.',
+                    'error');
+                return;
+            }
         }
+        vehiculoCreado = null;
 
         // 3. Disparar valoración técnica (endpoint interno)
         if (idVehiculo) {
