@@ -318,6 +318,20 @@ async function handlePublish(e) {
         descripcion: document.getElementById('descripcion').value.trim(),
     };
 
+    // Extra #16: subasta con fecha de cierre.
+    const modalidad = document.querySelector('input[name="modalidad"]:checked')?.value || 'venta';
+    if (modalidad === 'subasta') {
+        const valor = document.getElementById('subastaCierre').value;
+        const cierre = valor ? new Date(valor) : null;
+        const error = Subasta.errorCierre(cierre);
+        if (error) {
+            showAlert('message', error, 'error');
+            return;
+        }
+        datos.modalidad = 'subasta';
+        datos.subastaCierre = cierre.toISOString();
+    }
+
     // Validaciones mínimas
     const requeridos = ['marca', 'modelo', 'tipoCombustible', 'transmision', 'ubicacion'];
     for (const c of requeridos) {
@@ -377,3 +391,52 @@ async function handlePublish(e) {
         setButtonLoading(btn, false);
     }
 }
+
+
+/* =========================================================
+   Extra #16 — Modalidad de venta: precio fijo o subasta.
+   ========================================================= */
+const Subasta = {
+    HORA_MS: 60 * 60 * 1000,
+    MAX_MS: 30 * 24 * 60 * 60 * 1000,
+
+    /** Mismo criterio que el backend: entre 1 hora y 30 días. */
+    errorCierre(cierre) {
+        if (!cierre || Number.isNaN(cierre.getTime())) return 'Elegí la fecha y hora de cierre de la subasta.';
+        const dif = cierre.getTime() - Date.now();
+        if (dif < this.HORA_MS) return 'La subasta tiene que durar al menos 1 hora.';
+        if (dif > this.MAX_MS) return 'La subasta puede durar como máximo 30 días.';
+        return null;
+    },
+
+    /** Date → valor para <input type="datetime-local"> en hora local. */
+    aInputLocal(fecha) {
+        const d = new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60000);
+        return d.toISOString().slice(0, 16);
+    },
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    const opciones = document.querySelectorAll('input[name="modalidad"]');
+    const grupo = document.getElementById('cierreGroup');
+    const input = document.getElementById('subastaCierre');
+    const label = document.getElementById('precioLabel');
+    if (!opciones.length || !grupo || !input) return;
+
+    // Por defecto: en 7 días a las 20:00.
+    const sugerido = new Date();
+    sugerido.setDate(sugerido.getDate() + 7);
+    sugerido.setHours(20, 0, 0, 0);
+    input.value = Subasta.aInputLocal(sugerido);
+    input.min = Subasta.aInputLocal(new Date(Date.now() + Subasta.HORA_MS + 60000));
+    input.max = Subasta.aInputLocal(new Date(Date.now() + Subasta.MAX_MS - 60000));
+
+    const actualizar = () => {
+        const esSubasta = document.querySelector('input[name="modalidad"]:checked')?.value === 'subasta';
+        grupo.classList.toggle('hidden', !esSubasta);
+        input.required = esSubasta;
+        if (label) label.textContent = esSubasta ? 'Precio base (USD)' : 'Precio (USD)';
+    };
+    opciones.forEach((o) => o.addEventListener('change', actualizar));
+    actualizar();
+});

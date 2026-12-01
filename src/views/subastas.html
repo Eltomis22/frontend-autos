@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subastas — CATO Group</title>
+    <meta name="description" content="Subastas de autos usados en CATO Group: ofertá y gana la oferta más alta al cierre.">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Header inyectado desde partials/header.html por layout.js -->
+    <div data-include="header"></div>
+
+    <main>
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h1 class="section-title" style="margin-bottom: 0.3rem;">🔨 Subastas</h1>
+                    <p class="section-subtitle" style="margin-bottom: 0;">Ofertá por estos autos antes de que cierren. Al terminar, la oferta más alta se queda con el auto.</p>
+                </div>
+            </div>
+
+            <!-- Solo para compradores con sesión iniciada -->
+            <section id="misOfertasSection" class="hidden" aria-labelledby="misOfertasTitle">
+                <h2 class="subastas-subtitulo" id="misOfertasTitle">Mis ofertas</h2>
+                <div id="misOfertasContainer" class="mis-ofertas"></div>
+            </section>
+
+            <section aria-labelledby="activasTitle">
+                <h2 class="subastas-subtitulo" id="activasTitle">Subastas activas</h2>
+                <div id="subastasContainer">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </section>
+
+            <details class="ranking-ayuda">
+                <summary>¿Cómo funcionan las subastas?</summary>
+                <p>
+                    Cada subasta tiene un precio base y una fecha de cierre que elige el vendedor. La primera oferta
+                    tiene que ser al menos el precio base, y cada oferta nueva tiene que superar a la anterior por un
+                    mínimo: el 1&nbsp;% de la oferta actual (redondeado a USD 50), con un piso de USD 100.
+                </p>
+                <p>
+                    Si alguien oferta en los últimos 2 minutos, el cierre se corre 2 minutos para que los demás puedan
+                    responder. Te avisamos cuando te superan y cuando ganás. Al cierre, el ganador coordina la entrega
+                    con el vendedor y después puede calificarlo.
+                </p>
+            </details>
+        </div>
+    </main>
+
+    <!-- Footer inyectado desde partials/footer.html por layout.js -->
+    <div data-include="footer"></div>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/layout.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/subastas.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => Layout.init('subastas'));
+    </script>
+</body>
+</html>

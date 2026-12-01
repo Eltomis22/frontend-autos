@@ -21,6 +21,7 @@ Consume la API del backend y ofrece:
 - Historial de búsquedas: el catálogo recuerda las últimas búsquedas del usuario y permite repetirlas con un click.
 - Venta y calificaciones: el vendedor marca un auto como vendido eligiendo al comprador entre quienes le consultaron; ese comprador califica al vendedor con 1 a 5 estrellas y un comentario, y el promedio se ve en la ficha de cada auto.
 - Ranking de vendedores: página "Mejores vendedores" (también enlazada en el inicio y el pie de página) y perfil público de cada vendedor con su promedio, distribución de estrellas, comentarios y autos publicados. Se llega desde la tarjeta del vendedor en la ficha de cada auto.
+- Subastas: al publicar, el vendedor elige precio fijo o subasta con fecha de cierre. Los compradores ofertan desde la ficha (con cuenta regresiva, botones de oferta rápida e historial que se actualiza solo) y siguen sus ofertas en la página "Subastas". Al cerrar, la mejor oferta queda como venta y el ganador puede escribirle al vendedor y calificarlo.
 - Dashboard del vendedor (Estadísticas): visitas por día, consultas, favoritos, tasa de consulta y rendimiento de cada publicación.
 - Recomendados para vos: en el inicio, autos sugeridos según búsquedas, favoritos y consultas, cada uno con el motivo.
 - Lo más buscado: ranking de marcas y modelos en el inicio y atajos en el catálogo. El catálogo acepta filtros por URL (`cars.html?marca=Fiat&modelo=Cronos`, `?q=4x4`).

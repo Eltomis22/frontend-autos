@@ -48,7 +48,7 @@
                 <div id="editFeedback"></div>
                 <div class="form-grid">
                     <div class="form-group">
-                        <label for="editPrecio">Precio (USD)</label>
+                        <label for="editPrecio" id="editPrecioLabel">Precio (USD)</label>
                         <input type="number" id="editPrecio" min="0" step="1" required>
                     </div>
                     <div class="form-group">
@@ -64,6 +64,21 @@
                         <input type="number" id="editAnio" min="1900" max="2030">
                     </div>
                 </div>
+                <!-- Extra #16: precio fijo o subasta -->
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="editModalidad">Modalidad</label>
+                        <select id="editModalidad">
+                            <option value="venta">💲 Precio fijo</option>
+                            <option value="subasta">🔨 Subasta</option>
+                        </select>
+                    </div>
+                    <div class="form-group hidden" id="editCierreGroup">
+                        <label for="editCierre">Cierre de la subasta</label>
+                        <input type="datetime-local" id="editCierre">
+                    </div>
+                </div>
+                <p class="form-hint hidden" id="editSubastaHint" style="margin-top: -0.4rem;"></p>
                 <div class="form-group">
                     <label for="editDescripcion">Descripción</label>
                     <textarea id="editDescripcion" rows="4" maxlength="2000"></textarea>

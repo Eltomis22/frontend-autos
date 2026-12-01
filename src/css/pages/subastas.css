@@ -1,0 +1,293 @@
+/* ==========================================================
+   pages/subastas.css — subastas (extra #16): tarjetas del
+   catálogo, panel de la ficha, formulario de publicar,
+   "Mis publicaciones" y la página de subastas.
+   ========================================================== */
+
+:root {
+    --subasta: #b45309;            /* ámbar oscuro: contraste AA sobre blanco */
+    --subasta-soft: #fef3c7;
+}
+
+/* ---------- Cuenta regresiva ---------- */
+.cuenta-regresiva {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.cuenta-regresiva.is-urgente { color: var(--color-danger); }
+
+/* ---------- Tarjeta del catálogo ---------- */
+.car-card-badge.is-subasta { background: var(--subasta); }
+
+.car-card-subasta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    margin-bottom: 1rem;
+}
+
+.car-card-subasta .car-card-price { margin-bottom: 0.1rem; }
+
+.car-card-subasta-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--subasta);
+}
+
+/* ---------- Publicar: elegir modalidad ---------- */
+.modalidad {
+    margin: 0.5rem 0 1.2rem;
+    padding: 0;
+    border: none;
+}
+
+.modalidad legend {
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+    color: var(--color-text);
+}
+
+.modalidad-opciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 0.9rem;
+}
+
+.modalidad-opcion {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.6rem;
+    row-gap: 0.2rem;
+    align-items: start;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.modalidad-opcion:hover { border-color: var(--color-text-subtle); }
+
+.modalidad-opcion:has(input:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-surface-2);
+}
+
+.modalidad-opcion input { grid-row: span 2; margin-top: 0.2rem; }
+.modalidad-titulo { font-weight: 700; color: var(--color-text); }
+.modalidad-detalle { font-size: 0.82rem; color: var(--color-text-muted); line-height: 1.4; }
+
+/* ---------- Ficha: panel de la subasta ---------- */
+.subasta-panel {
+    margin-bottom: 1.5rem;
+    padding: 1.1rem 1.2rem 1.2rem;
+    border: 1px solid #f3d69a;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, #fffbeb 0%, var(--color-surface) 60%);
+}
+
+.subasta-panel.is-terminada {
+    border-color: var(--color-border);
+    background: var(--color-surface-2);
+}
+
+.subasta-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.7rem;
+}
+
+.subasta-chip {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: var(--subasta);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.is-terminada .subasta-chip { background: var(--color-text-muted); }
+
+.subasta-panel .cuenta-regresiva { font-size: 0.95rem; color: var(--color-text); }
+.subasta-panel .cuenta-regresiva.is-urgente { color: var(--color-danger); }
+
+.subasta-cierre-fecha,
+.subasta-meta {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}
+
+.subasta-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+}
+
+.detail-info .subasta-panel .price { margin-bottom: 0.2rem; }
+.subasta-meta { margin: 0 0 0.9rem; }
+
+.subasta-resultado,
+.subasta-nota { margin: 0.4rem 0 0.6rem; font-size: 0.92rem; color: var(--color-text); }
+.subasta-nota { color: var(--color-text-muted); }
+
+.subasta-estado {
+    margin: 0 0 0.8rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+}
+
+.subasta-estado.is-ganando { background: var(--color-success-soft); color: var(--color-success); }
+.subasta-estado.is-superada { background: var(--color-warning-soft); color: var(--color-warning); }
+
+.oferta-form label { font-weight: 600; font-size: 0.9rem; }
+
+.oferta-fila {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0.35rem 0 0.6rem;
+}
+
+.oferta-fila input {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.oferta-rapidas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.4rem; }
+
+.oferta-rapida {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.oferta-rapida:hover { border-color: var(--color-primary); }
+
+.subasta-historial { margin-top: 0.9rem; font-size: 0.88rem; }
+.subasta-historial summary { cursor: pointer; font-weight: 600; color: var(--color-text); }
+
+.subasta-historial ol {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.subasta-historial li {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.8rem;
+    padding: 0.4rem 0.2rem;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+}
+
+.subasta-historial li.is-mejor .oferta-monto { color: var(--color-text); font-weight: 800; }
+.subasta-historial li.is-mia .oferta-postor { color: var(--color-text); font-weight: 600; }
+.oferta-monto { font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.oferta-fecha { font-size: 0.8rem; }
+
+/* ---------- Mis publicaciones ---------- */
+.subasta-badge {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--subasta-soft);
+    color: var(--subasta);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.subasta-badge .cuenta-regresiva { font-size: inherit; color: inherit; }
+
+/* ---------- Página de subastas ---------- */
+.subastas-subtitulo {
+    margin: 1.6rem 0 0.9rem;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+}
+
+.mis-ofertas { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.mi-oferta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.mi-oferta:hover { background: var(--color-surface-2); }
+
+.mi-oferta-foto {
+    width: 84px;
+    height: 56px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--color-surface-3);
+}
+
+.mi-oferta-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mi-oferta-cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.mi-oferta-titulo { font-weight: 700; }
+.mi-oferta-datos { font-size: 0.85rem; color: var(--color-text-muted); }
+
+.mi-oferta-estado {
+    flex-shrink: 0;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.mi-oferta-estado.is-ganando { background: var(--color-success-soft); color: var(--color-success); }
+.mi-oferta-estado.is-superada { background: var(--color-warning-soft); color: var(--color-warning); }
+.mi-oferta-estado.is-ganada { background: var(--subasta-soft); color: var(--subasta); }
+.mi-oferta-estado.is-perdida { background: var(--color-surface-3); color: var(--color-text-muted); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+    .modalidad-opciones { grid-template-columns: 1fr; }
+    .mi-oferta { flex-wrap: wrap; }
+    .mi-oferta-foto { width: 64px; height: 44px; }
+    .mi-oferta-estado { margin-left: calc(64px + 1rem); }
+}
+
+.oferta-form .form-hint {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin: 0.2rem 0 0;
+}

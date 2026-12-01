@@ -14,7 +14,9 @@
     align-items: center;
     justify-content: center;
     padding: 1.2rem;
-    z-index: 60;
+    /* Por encima del navbar (100) y del panel de avisos (120): si no, en
+       modales altos el navbar tapa el encabezado y el botón de cerrar. */
+    z-index: 200;
     animation: fadeIn 0.2s ease;
 }
 

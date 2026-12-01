@@ -101,6 +101,72 @@ const Components = (() => {
         return n === 1 ? '1 calificación' : `${n} calificaciones`;
     }
 
+    /* ---------- Subastas (extra #16) ---------- */
+
+    function esSubastaActiva(car) {
+        return car && car.modalidad === 'subasta' && car.estado !== 'vendido' && !!car.subastaCierre;
+    }
+
+    /** Texto del tiempo que falta: "2 d 4 h", "3 h 12 min", "4 min 10 s". */
+    function tiempoRestante(cierre, ahora = Date.now()) {
+        const ms = new Date(cierre).getTime() - ahora;
+        if (!(ms > 0)) return 'Terminó';
+        const s = Math.floor(ms / 1000);
+        const d = Math.floor(s / 86400);
+        const h = Math.floor((s % 86400) / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        if (d > 0) return `${d} d ${h} h`;
+        if (h > 0) return `${h} h ${m} min`;
+        return `${m} min ${s % 60} s`;
+    }
+
+    /** Fecha y hora de cierre legible: "vie 4/12, 18:30". */
+    function fechaCierre(cierre) {
+        const d = new Date(cierre);
+        return d.toLocaleString('es-AR', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    /** Cuenta regresiva que se actualiza sola (ver iniciarCuentasRegresivas). */
+    function cuentaRegresiva(cierre, prefijo = 'Cierra en ') {
+        return `<span class="cuenta-regresiva" data-cierre="${escapeHtml(new Date(cierre).toISOString())}" data-prefijo="${escapeHtml(prefijo)}" title="${escapeHtml(fechaCierre(cierre))}">${escapeHtml(prefijo + tiempoRestante(cierre))}</span>`;
+    }
+
+    let relojSubastas = null;
+    /**
+     * Un solo intervalo para todas las cuentas regresivas de la página.
+     * Cuando una llega a cero dispara el evento 'subasta:terminada' en
+     * document (la ficha lo usa para recargar el estado).
+     */
+    function iniciarCuentasRegresivas() {
+        if (relojSubastas) return;
+        relojSubastas = setInterval(() => {
+            document.querySelectorAll('.cuenta-regresiva[data-cierre]').forEach((el) => {
+                const texto = tiempoRestante(el.dataset.cierre);
+                const terminada = texto === 'Terminó';
+                el.textContent = terminada ? 'Subasta terminada' : el.dataset.prefijo + texto;
+                const ms = new Date(el.dataset.cierre).getTime() - Date.now();
+                el.classList.toggle('is-urgente', ms > 0 && ms < 10 * 60 * 1000);
+                if (terminada && !el.dataset.avisada) {
+                    el.dataset.avisada = '1';
+                    document.dispatchEvent(new CustomEvent('subasta:terminada', { detail: { cierre: el.dataset.cierre } }));
+                }
+            });
+        }, 1000);
+    }
+
+    /** Bloque de precio de una tarjeta en subasta. */
+    function precioSubasta(car) {
+        const r = car.subasta || {};
+        const hayOfertas = r.mejorOferta != null;
+        iniciarCuentasRegresivas();
+        return `
+            <div class="car-card-subasta">
+                <span class="car-card-subasta-label">${hayOfertas ? `Oferta actual · ${r.cantidadOfertas} ${r.cantidadOfertas === 1 ? 'oferta' : 'ofertas'}` : 'Precio base · sin ofertas'}</span>
+                <div class="car-card-price">${formatPrice(hayOfertas ? r.mejorOferta : car.precio)}</div>
+                ${cuentaRegresiva(car.subastaCierre)}
+            </div>`;
+    }
+
     /* ---------- Tarjeta de vehículo ---------- */
 
     /**
@@ -130,7 +196,11 @@ const Components = (() => {
                     ? `<img src="${escapeHtml(foto)}" alt="${escapeHtml(car.marca)} ${escapeHtml(car.modelo)}" onerror="this.onerror=null; this.style.display='none'; this.parentElement.querySelector('.no-image').style.display='flex';">`
                     : ''}
                 <div class="no-image" style="display: ${foto ? 'none' : 'flex'};">Sin foto disponible</div>
-                ${withBadge ? `<span class="car-card-badge">Disponible</span>` : ''}
+                ${withBadge
+                    ? (esSubastaActiva(car)
+                        ? `<span class="car-card-badge is-subasta">🔨 Subasta</span>`
+                        : `<span class="car-card-badge">Disponible</span>`)
+                    : ''}
                 ${withCheckbox
                     ? `<label class="car-card-checkbox" title="Marcar para comparar">
                            <input type="checkbox" class="car-checkbox" data-id="${escapeHtml(String(id))}">
@@ -166,7 +236,7 @@ const Components = (() => {
                         ? `<p class="car-card-motivo" title="${escapeHtml(opts.motivos.join(' · '))}">✨ ${escapeHtml(opts.motivos[0])}</p>`
                         : ''}
                     <div class="car-card-meta">${carMeta(car)}</div>
-                    <div class="car-card-price">${formatPrice(car.precio)}</div>
+                    ${esSubastaActiva(car) ? precioSubasta(car) : `<div class="car-card-price">${formatPrice(car.precio)}</div>`}
                     <div class="car-card-actions">
                         <a href="${detailHref}" class="btn btn-primary btn-block">Ver detalles</a>
                     </div>
@@ -310,6 +380,11 @@ const Components = (() => {
         publicacionCard,
         estrellas,
         iniciales,
+        esSubastaActiva,
+        tiempoRestante,
+        fechaCierre,
+        cuentaRegresiva,
+        iniciarCuentasRegresivas,
         vendedorHref,
         cantidadCalificaciones,
         photosGrid,

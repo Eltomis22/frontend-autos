@@ -41,7 +41,7 @@ async function loadCarDetail(id) {
 
         // Estos fetches son OPCIONALES — si fallan no rompemos la página,
         // simplemente no mostramos el panel correspondiente.
-        const [iaAnalysis, historial, duplicados, relacionados, esFavorito, calificacionAuto, resumenVendedor] = await Promise.all([
+        const [iaAnalysis, historial, duplicados, relacionados, esFavorito, calificacionAuto, resumenVendedor, subasta] = await Promise.all([
             apiCall(`/ia/analizar/${id}`).catch(() => null),
             apiCall(`/vehiculos/${id}/historial-precio`).catch(() => []),
             apiCall(`/vehiculos/${id}/duplicados`).catch(() => []),
@@ -56,6 +56,10 @@ async function loadCarDetail(id) {
             car.idVendedor
                 ? apiCall(`/calificaciones/vendedor/${car.idVendedor}`).catch(() => null)
                 : Promise.resolve(null),
+            // Extra #16: estado de la subasta (ofertas, cierre, si voy ganando).
+            car.modalidad === 'subasta'
+                ? apiCall(`/subastas/${id}`).catch(() => null)
+                : Promise.resolve(null),
         ]);
 
         displayCarDetail(car, iaAnalysis, {
@@ -65,6 +69,7 @@ async function loadCarDetail(id) {
             esFavorito,
             calificacionAuto,
             resumenVendedor,
+            subasta,
         });
     } catch (error) {
         console.error('Error cargando detalle:', error);
@@ -91,8 +96,14 @@ function displayCarDetail(car, ia, extras = {}) {
         esFavorito = false,
         calificacionAuto = null,
         resumenVendedor = null,
+        subasta = null,
     } = extras;
     const vendido = car.estado === 'vendido';
+    // El ganador de una subasta puede escribirle al vendedor para coordinar.
+    const puedeEscribir = !vendido || !!(subasta && subasta.gane);
+    // En una subasta, los costos y las cuotas se calculan con la oferta
+    // actual (o el precio final); sin ofertas, con el precio base.
+    const precioReferencia = Number(subasta && subasta.mejorOferta != null ? subasta.mejorOferta : car.precio);
 
     const container = document.getElementById('carDetail');
     container.innerHTML = `
@@ -134,8 +145,10 @@ function displayCarDetail(car, ia, extras = {}) {
                     ${renderFavoritoBtnDetail(car.idVehiculo, esFavorito)}
                 </div>
                 <div class="location">📍 ${escapeHtml(car.ubicacion || 'Ubicación no especificada')}</div>
-                <div class="price">${formatPrice(car.precio)}</div>
-                ${vendido ? `<div class="vendido-aviso">✔ Este auto ya fue vendido${car.fechaVenta ? ' el ' + new Date(car.fechaVenta).toLocaleDateString('es-AR') : ''}.</div>` : ''}
+                ${subasta
+                    ? `<div id="subastaPanel">${renderPanelSubasta(subasta)}</div>`
+                    : `<div class="price">${formatPrice(car.precio)}</div>
+                       ${vendido ? `<div class="vendido-aviso">✔ Este auto ya fue vendido${car.fechaVenta ? ' el ' + new Date(car.fechaVenta).toLocaleDateString('es-AR') : ''}.</div>` : ''}`}
 
                 <div class="detail-specs">
                     ${spec('Año', car.anio)}
@@ -153,18 +166,19 @@ function displayCarDetail(car, ia, extras = {}) {
              una columna larga de paneles apilados; los paneles "más anchos
              que altos" se acomodan en 2-3 columnas según el viewport. -->
         <section class="detail-extras-grid">
-            ${renderCostoTotal(Number(car.precio))}
-            ${renderSimuladorFinanciacion(Number(car.precio))}
+            ${renderCostoTotal(precioReferencia)}
+            ${renderSimuladorFinanciacion(precioReferencia)}
             ${renderHistorialPrecio(historial)}
         </section>
 
         <!-- Contacto al vendedor en su propia card a todo lo ancho:
              el textarea queda más cómodo en lugar de una columna estrecha. -->
-        ${vendido ? renderSeccionCalificacion(calificacionAuto) : `
+        ${vendido ? renderSeccionCalificacion(calificacionAuto) : ''}
+        ${!puedeEscribir ? '' : `
         <section class="detail-contact">
             <div class="card">
                 <div class="card-body">
-                    <h3 style="font-weight:700;margin-bottom:0.8rem;">Contactar al vendedor</h3>
+                    <h3 style="font-weight:700;margin-bottom:0.8rem;">${vendido ? 'Coordiná la entrega con el vendedor' : 'Contactar al vendedor'}</h3>
                     <div id="contactMessage"></div>
                     <form id="contactForm">
                         <div class="form-group">
@@ -197,7 +211,7 @@ function displayCarDetail(car, ia, extras = {}) {
     });
 
     // Engancha el simulador de financiación si se renderizó.
-    bindSimuladorFinanciacion(Number(car.precio));
+    bindSimuladorFinanciacion(precioReferencia);
 
     // Listeners de los extras opcionales:
     bindFavoritoBtnDetail(car.idVehiculo);
@@ -205,6 +219,7 @@ function displayCarDetail(car, ia, extras = {}) {
     bindLightbox(imagenes);
 
     bindFormCalificacion(car.idVehiculo, car.idVendedor);
+    if (subasta) bindPanelSubasta(car.idVehiculo, subasta);
 
     // Formulario de contacto real — persiste la consulta en el backend (POST /consultas).
     // Si el auto está vendido el formulario no existe.
@@ -918,4 +933,171 @@ function bindFormCalificacion(idVehiculo, idVendedor) {
             setButtonLoading(btn, false);
         }
     });
+}
+
+
+/* =========================================================
+   Subastas (extra #16)
+   ========================================================= */
+let refrescoSubasta = null;
+
+function renderPanelSubasta(sub) {
+    const hayOfertas = sub.mejorOferta != null;
+    const ofertasTxt = `${sub.cantidadOfertas} ${sub.cantidadOfertas === 1 ? 'oferta' : 'ofertas'} de ${sub.cantidadPostores} ${sub.cantidadPostores === 1 ? 'postor' : 'postores'}`;
+
+    if (sub.estado !== 'activa') {
+        return `
+            <div class="subasta-panel is-terminada">
+                <div class="subasta-encabezado">
+                    <span class="subasta-chip">🏁 Subasta terminada</span>
+                    <span class="subasta-cierre-fecha">Cerró el ${escapeHtml(Components.fechaCierre(sub.cierre))}</span>
+                </div>
+                <span class="subasta-label">Precio final</span>
+                <div class="price">${formatPrice(sub.mejorOferta ?? sub.precioBase)}</div>
+                <p class="subasta-resultado">
+                    ${sub.gane
+                        ? '🏆 <strong>¡Ganaste esta subasta!</strong> Escribile al vendedor más abajo para coordinar la entrega.'
+                        : sub.ganador ? `Ganó <strong>${escapeHtml(sub.ganador)}</strong> · ${ofertasTxt}.` : 'Terminó sin ofertas.'}
+                </p>
+                ${renderHistorialOfertas(sub)}
+            </div>`;
+    }
+
+    const logged = Auth.isLoggedIn();
+    const rol = Auth.getRol();
+    let accion;
+    if (sub.esVendedor) {
+        accion = '<p class="subasta-nota">Es tu subasta: te avisamos con cada oferta nueva. Al cerrar, la mejor oferta queda como venta.</p>';
+    } else if (!logged) {
+        accion = `<p class="subasta-nota"><a href="${route('login')}">Iniciá sesión</a> con una cuenta de comprador para ofertar.</p>`;
+    } else if (rol !== 'comprador') {
+        accion = '<p class="subasta-nota">Solo las cuentas de comprador pueden ofertar.</p>';
+    } else if (sub.voyGanando) {
+        accion = `<p class="subasta-estado is-ganando">✅ Tu oferta de <strong>${formatPrice(sub.miMejorOferta)}</strong> es la más alta.</p>`;
+    } else {
+        accion = `
+            ${sub.miMejorOferta != null
+                ? `<p class="subasta-estado is-superada">⚠️ Te superaron. Tu mejor oferta fue ${formatPrice(sub.miMejorOferta)}.</p>`
+                : ''}
+            <div id="ofertaMessage"></div>
+            <form id="ofertaForm" class="oferta-form" novalidate>
+                <label for="ofertaMonto">Tu oferta (USD)</label>
+                <div class="oferta-fila">
+                    <input type="number" id="ofertaMonto" min="${sub.montoMinimo}" step="1" value="${sub.montoMinimo}" required>
+                    <button type="submit" class="btn btn-primary" id="ofertaBtn">Ofertar</button>
+                </div>
+                <div class="oferta-rapidas">
+                    ${[0, 1, 4].map((k) => {
+                        const monto = sub.montoMinimo + k * sub.incrementoMinimo;
+                        return `<button type="button" class="oferta-rapida" data-monto="${monto}">${formatPrice(monto)}</button>`;
+                    }).join('')}
+                </div>
+                <p class="form-hint">Mínimo ${formatPrice(sub.montoMinimo)} · las ofertas suben de a ${formatPrice(sub.incrementoMinimo)} como mínimo.</p>
+            </form>`;
+    }
+
+    return `
+        <div class="subasta-panel">
+            <div class="subasta-encabezado">
+                <span class="subasta-chip">🔨 Subasta</span>
+                ${Components.cuentaRegresiva(sub.cierre)}
+            </div>
+            <span class="subasta-label">${hayOfertas ? 'Oferta actual' : 'Precio base · todavía sin ofertas'}</span>
+            <div class="price">${formatPrice(hayOfertas ? sub.mejorOferta : sub.precioBase)}</div>
+            <p class="subasta-meta">
+                ${hayOfertas ? `${ofertasTxt} · Precio base ${formatPrice(sub.precioBase)} · ` : ''}Cierra el ${escapeHtml(Components.fechaCierre(sub.cierre))}
+            </p>
+            ${accion}
+            ${renderHistorialOfertas(sub)}
+        </div>`;
+}
+
+function renderHistorialOfertas(sub) {
+    if (!sub.ofertas || !sub.ofertas.length) return '';
+    return `
+        <details class="subasta-historial"${sub.estado === 'activa' ? ' open' : ''}>
+            <summary>Historial de ofertas</summary>
+            <ol>
+                ${sub.ofertas.map((o, i) => `
+                    <li class="${o.esMia ? 'is-mia' : ''}${i === 0 ? ' is-mejor' : ''}">
+                        <span class="oferta-postor">${escapeHtml(o.postor)}${o.esMia ? ' (vos)' : ''}</span>
+                        <span class="oferta-monto">${formatPrice(o.monto)}</span>
+                        <span class="oferta-fecha">${new Date(o.fecha).toLocaleString('es-AR', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                    </li>`).join('')}
+            </ol>
+        </details>`;
+}
+
+function bindPanelSubasta(idVehiculo, sub) {
+    Components.iniciarCuentasRegresivas();
+    if (refrescoSubasta) clearInterval(refrescoSubasta);
+    if (sub.estado !== 'activa') return;
+
+    const pintar = (nueva) => {
+        const panel = document.getElementById('subastaPanel');
+        if (!panel) return;
+        if (nueva.estado !== 'activa') {
+            // Terminó: el auto pasa a vendido, recargamos toda la ficha.
+            clearInterval(refrescoSubasta);
+            loadCarDetail(idVehiculo);
+            return;
+        }
+        // Si el usuario está escribiendo un monto, no le pisamos el formulario.
+        const escribiendo = document.activeElement && document.activeElement.id === 'ofertaMonto';
+        if (escribiendo && nueva.estado === 'activa' && nueva.montoMinimo === sub.montoMinimo) return;
+        sub = nueva;
+        panel.innerHTML = renderPanelSubasta(nueva);
+        enganchar();
+    };
+
+    const enganchar = () => {
+        document.querySelectorAll('.oferta-rapida').forEach((b) => {
+            b.addEventListener('click', () => {
+                document.getElementById('ofertaMonto').value = b.dataset.monto;
+            });
+        });
+        const form = document.getElementById('ofertaForm');
+        if (!form) return;
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const monto = Number(document.getElementById('ofertaMonto').value);
+            if (!Number.isFinite(monto) || monto < sub.montoMinimo) {
+                showAlert('ofertaMessage', `La oferta mínima es ${formatPrice(sub.montoMinimo)}.`, 'error');
+                return;
+            }
+            if (!confirm(`¿Confirmás tu oferta de ${formatPrice(monto)}? Si al cierre es la más alta, el auto es tuyo.`)) return;
+            const btn = document.getElementById('ofertaBtn');
+            setButtonLoading(btn, true, 'Enviando...');
+            try {
+                const nueva = await apiCall(`/subastas/${idVehiculo}/ofertas`, {
+                    method: 'POST',
+                    body: JSON.stringify({ monto }),
+                });
+                document.activeElement?.blur();
+                pintar(nueva);
+            } catch (err) {
+                showAlert('ofertaMessage', err.message, 'error');
+                setButtonLoading(btn, false);
+                // Puede que otro haya ofertado justo antes: refrescamos el mínimo.
+                apiCall(`/subastas/${idVehiculo}`).then((r) => {
+                    sub = r;
+                    const input = document.getElementById('ofertaMonto');
+                    if (input) input.min = r.montoMinimo;
+                }).catch(() => {});
+            }
+        });
+    };
+    enganchar();
+
+    // Cada 15 s traemos el estado (nuevas ofertas de otros, cierre extendido).
+    refrescoSubasta = setInterval(() => {
+        if (document.hidden) return;
+        apiCall(`/subastas/${idVehiculo}`).then(pintar).catch(() => {});
+    }, 15000);
+
+    // Al llegar a cero, recargamos la ficha entera: el auto pasa a vendido.
+    document.addEventListener('subasta:terminada', () => {
+        clearInterval(refrescoSubasta);
+        setTimeout(() => loadCarDetail(idVehiculo), 1500);
+    }, { once: true });
 }
