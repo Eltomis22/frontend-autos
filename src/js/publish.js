@@ -103,6 +103,10 @@ function bindPhotoTileEvents(grid) {
         btn.addEventListener('click', () => removePhoto(btn.dataset.remove));
     });
 
+    grid.querySelectorAll('[data-move]').forEach((btn) => {
+        btn.addEventListener('click', () => moverFoto(btn.dataset.id, Number(btn.dataset.move)));
+    });
+
     grid.querySelectorAll('.photo-tile').forEach((tile) => {
         tile.addEventListener('dragstart', onPhotoDragStart);
         tile.addEventListener('dragover', onPhotoDragOver);
@@ -156,6 +160,17 @@ function onPhotoDrop(e) {
     const [moved] = selectedPhotos.splice(fromIdx, 1);
     selectedPhotos.splice(toIdx, 0, moved);
     renderPhotosGrid();
+}
+
+/** Mueve una foto un lugar (botones ← →, pensados para el celular). */
+function moverFoto(id, delta) {
+    const from = selectedPhotos.findIndex((p) => p.id === id);
+    const to = from + delta;
+    if (from === -1 || to < 0 || to >= selectedPhotos.length) return;
+    const [moved] = selectedPhotos.splice(from, 1);
+    selectedPhotos.splice(to, 0, moved);
+    renderPhotosGrid();
+    document.querySelector(`#photosGrid [data-move="${delta}"][data-id="${CSS.escape(id)}"]:not([disabled])`)?.focus();
 }
 
 function onPhotoDragEnd() {

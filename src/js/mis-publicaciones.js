@@ -255,11 +255,16 @@ function renderEditPhotosGrid() {
             ${idx === 0 ? '<span class="photo-cover-badge">Portada</span>' : ''}
             <button type="button" class="photo-remove" data-remove="${escapeHtml(p.idImagen)}" aria-label="Quitar foto ${idx + 1}">×</button>
             <span class="photo-order">${idx + 1}</span>
+            ${Components.photoMoveButtons(p.idImagen, idx, editPhotos.length)}
         </div>
     `).join('');
 
     grid.querySelectorAll('[data-remove]').forEach((btn) => {
         btn.addEventListener('click', () => borrarFotoEdicion(btn.dataset.remove));
+    });
+
+    grid.querySelectorAll('[data-move]').forEach((btn) => {
+        btn.addEventListener('click', () => moverFotoEdicion(btn.dataset.id, Number(btn.dataset.move)));
     });
 
     // Drag-and-drop para reordenar (idéntico patrón al de publish.js).
@@ -312,6 +317,18 @@ async function onEditPhotoDrop(e) {
     const [moved] = editPhotos.splice(fromIdx, 1);
     editPhotos.splice(toIdx, 0, moved);
     renderEditPhotosGrid();
+    await persistirOrdenFotos();
+}
+
+/** Mueve una foto un lugar (botones ← →, pensados para el celular) y guarda el orden. */
+async function moverFotoEdicion(id, delta) {
+    const from = editPhotos.findIndex((p) => p.idImagen === id);
+    const to = from + delta;
+    if (from === -1 || to < 0 || to >= editPhotos.length) return;
+    const [moved] = editPhotos.splice(from, 1);
+    editPhotos.splice(to, 0, moved);
+    renderEditPhotosGrid();
+    document.querySelector(`#editPhotosGrid [data-move="${delta}"][data-id="${CSS.escape(id)}"]:not([disabled])`)?.focus();
     await persistirOrdenFotos();
 }
 

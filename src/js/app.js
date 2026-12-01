@@ -591,4 +591,46 @@ document.addEventListener('DOMContentLoaded', () => {
         renderNavbar();
     }
     attachPasswordToggles();
+    vigilarTablasDeslizables();
 });
+
+/* ---------- Tablas más anchas que la pantalla ----------
+   En el celular, las tablas de Estadísticas y del Panel del asesor se
+   deslizan de costado. Si no entra, se esfuma el borde derecho y aparece
+   la pista "Deslizá la tabla →" para que no parezca cortada.
+------------------------------------------------------------------- */
+function marcarTablasDeslizables() {
+    document.querySelectorAll('.dash-table-wrap').forEach((wrap) => {
+        const desliza = wrap.clientWidth > 0 && wrap.scrollWidth > wrap.clientWidth + 2;
+        wrap.classList.toggle('is-deslizable', desliza);
+        let pista = wrap.previousElementSibling;
+        if (!pista || !pista.classList.contains('tabla-deslizar')) pista = null;
+        if (desliza && !pista) {
+            wrap.insertAdjacentHTML('beforebegin', '<p class="tabla-deslizar" aria-hidden="true">Deslizá la tabla para ver todas las columnas →</p>');
+        } else if (!desliza && pista) {
+            pista.remove();
+        }
+        if (desliza && !wrap.dataset.vigilada) {
+            wrap.dataset.vigilada = '1';
+            const alFinal = () => wrap.classList.toggle('al-final', wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 4);
+            wrap.addEventListener('scroll', alFinal, { passive: true });
+            alFinal();
+        }
+    });
+}
+
+function vigilarTablasDeslizables() {
+    let pendiente = false;
+    const revisar = () => {
+        if (pendiente) return;
+        pendiente = true;
+        requestAnimationFrame(() => { pendiente = false; marcarTablasDeslizables(); });
+    };
+    // Las tablas se dibujan después de cargar los datos: miramos cuando cambia la página.
+    new MutationObserver((cambios) => {
+        if (cambios.some((c) => [...c.addedNodes].some((n) => n.nodeType === 1 && (n.matches('.dash-table-wrap') || n.querySelector('.dash-table-wrap'))))) revisar();
+    }).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', revisar);
+    document.addEventListener('toggle', revisar, true); // <details> que se abre
+    revisar();
+}

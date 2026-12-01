@@ -230,6 +230,13 @@ const Components = (() => {
      * Se separa para poder reusarla en variantes futuras sin re-render
      * de toda la card.
      */
+    /** Badge de la tarjeta según el estado (un favorito puede estar vendido). */
+    function badgeEstado(car) {
+        if (car.estado === 'vendido') return `<span class="car-card-badge is-vendido">Vendido</span>`;
+        if (esSubastaActiva(car)) return `<span class="car-card-badge is-subasta">🔨 Subasta</span>`;
+        return `<span class="car-card-badge">Disponible</span>`;
+    }
+
     function carCardImage(car, { withCheckbox = false, withBadge = true } = {}) {
         const foto = primaryImage(car);
         const id = car.idVehiculo;
@@ -239,11 +246,7 @@ const Components = (() => {
                     ? `<img src="${escapeHtml(foto)}" alt="${escapeHtml(car.marca)} ${escapeHtml(car.modelo)}" onerror="this.onerror=null; this.style.display='none'; this.parentElement.querySelector('.no-image').style.display='flex';">`
                     : ''}
                 <div class="no-image" style="display: ${foto ? 'none' : 'flex'};">Sin foto disponible</div>
-                ${withBadge
-                    ? (esSubastaActiva(car)
-                        ? `<span class="car-card-badge is-subasta">🔨 Subasta</span>`
-                        : `<span class="car-card-badge">Disponible</span>`)
-                    : ''}
+                ${withBadge ? badgeEstado(car) : ''}
                 ${withCheckbox
                     ? `<label class="car-card-checkbox" title="Marcar para comparar">
                            <input type="checkbox" class="car-checkbox" data-id="${escapeHtml(String(id))}">
@@ -388,13 +391,29 @@ const Components = (() => {
     }
 
 
-    function photoTile(photo, index) {
+    /**
+     * Botones ← → para mover una foto. El arrastre (drag-and-drop) no
+     * funciona con el dedo en los celulares, así que estos botones son la
+     * forma de reordenar ahí (y también sirven con teclado).
+     */
+    function photoMoveButtons(id, index, total) {
+        if (total < 2) return '';
+        const safeId = escapeHtml(String(id));
+        return `
+            <div class="photo-move">
+                <button type="button" data-move="-1" data-id="${safeId}" aria-label="Mover la foto ${index + 1} hacia atrás" ${index === 0 ? 'disabled' : ''}>‹</button>
+                <button type="button" data-move="1" data-id="${safeId}" aria-label="Mover la foto ${index + 1} hacia adelante" ${index === total - 1 ? 'disabled' : ''}>›</button>
+            </div>`;
+    }
+
+    function photoTile(photo, index, total = 1) {
         return `
             <div class="photo-tile" draggable="true" data-id="${escapeHtml(photo.id)}">
                 <img src="${escapeHtml(photo.url)}" alt="Foto ${index + 1}">
                 ${index === 0 ? '<span class="photo-cover-badge">Portada</span>' : ''}
                 <button type="button" class="photo-remove" data-remove="${escapeHtml(photo.id)}" aria-label="Quitar foto ${index + 1}">×</button>
                 <span class="photo-order">${index + 1}</span>
+                ${photoMoveButtons(photo.id, index, total)}
             </div>`;
     }
 
@@ -405,7 +424,7 @@ const Components = (() => {
                     Todavía no agregaste fotos. Usá <strong>“+ Agregar fotos”</strong> para sumar imágenes.
                 </div>`;
         }
-        return photos.map((photo, idx) => photoTile(photo, idx)).join('');
+        return photos.map((photo, idx) => photoTile(photo, idx, photos.length)).join('');
     }
 
 
@@ -433,5 +452,6 @@ const Components = (() => {
         vendedorHref,
         cantidadCalificaciones,
         photosGrid,
+        photoMoveButtons,
     };
 })();

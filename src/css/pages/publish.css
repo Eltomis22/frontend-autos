@@ -126,6 +126,43 @@
     transform: scale(1.05);
 }
 
+/* Botones ‹ › para reordenar sin arrastrar (en el celular el drag-and-drop
+   no funciona con el dedo). */
+.photo-move {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    display: flex;
+    gap: 4px;
+}
+
+.photo-move button {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(15, 23, 42, 0.78);
+    color: #ffffff;
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 0 0 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition);
+}
+
+.photo-move button:hover:not(:disabled),
+.photo-move button:focus-visible {
+    background: var(--color-primary);
+}
+
+.photo-move button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
 /* ---------- Autocompletar con IA (extra #9) ---------- */
 .ia-detect {
     margin-bottom: 1.6rem;

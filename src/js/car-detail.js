@@ -682,13 +682,15 @@ function bindReporteBtn(idVehiculo) {
 
 function renderDuplicadosBadge(duplicados) {
     if (!Array.isArray(duplicados) || duplicados.length === 0) return '';
+    // El backend devuelve una entrada por cada publicación que coincide
+    // (no por foto), así que contamos publicaciones.
     const cantidad = duplicados.length;
     return `
         <div class="duplicados-warning">
             <strong>⚠ Posible duplicado</strong>
             <span>
-                Esta publicación comparte ${cantidad === 1 ? 'una imagen' : `${cantidad} imágenes`}
-                con ${cantidad === 1 ? 'otra publicación' : 'otras publicaciones'} del catálogo.
+                Esta publicación comparte fotos con
+                ${cantidad === 1 ? 'otra publicación' : `otras ${cantidad} publicaciones`} del catálogo.
                 Verificá los datos del vehículo antes de avanzar.
             </span>
         </div>`;
@@ -1086,14 +1088,24 @@ function bindPanelSubasta(idVehiculo, sub) {
                 document.activeElement?.blur();
                 pintar(nueva);
             } catch (err) {
-                showAlert('ofertaMessage', err.message, 'error');
                 setButtonLoading(btn, false);
-                // Puede que otro haya ofertado justo antes: refrescamos el mínimo.
-                apiCall(`/subastas/${idVehiculo}`).then((r) => {
-                    sub = r;
-                    const input = document.getElementById('ofertaMonto');
-                    if (input) input.min = r.montoMinimo;
-                }).catch(() => {});
+                // Lo más común es que otro haya ofertado justo antes: traemos el
+                // estado actual y repintamos el panel (oferta actual, mínimo y
+                // montos sugeridos) para no mostrar datos viejos.
+                const actual = await apiCall(`/subastas/${idVehiculo}`).catch(() => null);
+                if (actual && actual.estado !== 'activa') {
+                    pintar(actual);
+                    return;
+                }
+                if (actual) {
+                    sub = actual;
+                    const panel = document.getElementById('subastaPanel');
+                    if (panel) {
+                        panel.innerHTML = renderPanelSubasta(actual);
+                        enganchar();
+                    }
+                }
+                showAlert('ofertaMessage', err.message, 'error');
             }
         });
     };
@@ -1169,6 +1181,10 @@ async function cargarValoracion(car, { forzar = false } = {}) {
     const panel = cont.querySelector('.ia-panel');
     if (!panel) return;
 
+    if (ia && ia.fuente === 'gemini') {
+        panel.insertAdjacentHTML('beforeend', `
+            <p class="ia-fuente">✨ Analizado con IA (Google Gemini) a partir de las fotos y los datos de la publicación.</p>`);
+    }
     if (ia && ia.fuente === 'heuristica') {
         panel.insertAdjacentHTML('beforeend', `
             <p class="ia-respaldo">

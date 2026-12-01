@@ -339,6 +339,10 @@
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
 }
 
+.car-card-badge.is-vendido {
+    background: #475569;
+}
+
 .car-card-checkbox {
     position: absolute;
     top: 12px;

@@ -138,6 +138,20 @@
 /* ---------- Tablas ---------- */
 .dash-table-wrap { overflow: auto; }
 
+/* Si la tabla no entra (celular): se esfuma el borde derecho mientras
+   quede algo por ver, y arriba aparece la pista (la agrega app.js). */
+.dash-table-wrap.is-deslizable:not(.al-final) {
+    -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
+    mask-image: linear-gradient(to right, #000 82%, transparent);
+}
+
+.tabla-deslizar {
+    margin: 0 0 0.4rem;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    text-align: right;
+}
+
 .dash-table {
     width: 100%;
     min-width: 680px;
