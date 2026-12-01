@@ -185,7 +185,7 @@ function renderTablaAutos(autos, dias) {
                     ${autos.map((a) => `
                         <tr>
                             <th scope="row">
-                                <a href="car-detail.html?id=${encodeURIComponent(a.idVehiculo)}">${escapeHtml(a.marca)} ${escapeHtml(a.modelo)}</a>
+                                <a href="car-detail.html?id=${encodeURIComponent(a.idVehiculo)}">${escapeHtml(a.marca)} ${escapeHtml(a.modelo)}</a>${a.vendido ? ' <span class="dash-badge dash-badge-vendido">Vendido</span>' : ''}
                                 <span class="dash-sub">${escapeHtml(a.anio)} · publicado el ${new Date(a.fechaPublicacion).toLocaleDateString('es-AR')}</span>
                             </th>
                             <td class="num">${formatPrice(a.precio)}</td>

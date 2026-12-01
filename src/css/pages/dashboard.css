@@ -186,3 +186,8 @@
     font-size: 0.72rem;
     font-weight: 700;
 }
+
+.dash-badge-vendido {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+}

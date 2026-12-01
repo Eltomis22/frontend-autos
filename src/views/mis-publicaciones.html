@@ -93,6 +93,29 @@
         </div>
     </div>
 
+    <!-- Modal "Marcar como vendido" (extra #6) -->
+    <div id="vendidoModal" class="modal-overlay hidden" aria-hidden="true">
+        <div class="modal-content modal-sm" role="dialog" aria-labelledby="vendidoModalTitle">
+            <div class="modal-header">
+                <h2 id="vendidoModalTitle">Marcar como vendido</h2>
+                <button type="button" class="modal-close" id="vendidoModalClose" aria-label="Cerrar">×</button>
+            </div>
+            <form id="vendidoForm" class="modal-body">
+                <input type="hidden" id="vendidoId">
+                <p class="vendido-intro">
+                    ¿A quién le vendiste el <strong id="vendidoAuto"></strong>?
+                    El comprador que elijas va a poder calificarte.
+                </p>
+                <div id="vendidoFeedback"></div>
+                <div id="vendidoCompradores" class="comprador-lista"></div>
+                <div class="flex-row" style="justify-content: flex-end; gap: 0.6rem; margin-top: 1rem;">
+                    <button type="button" class="btn btn-ghost" id="vendidoCancelBtn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="vendidoConfirmBtn">Confirmar venta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Footer inyectado desde partials/footer.html por layout.js -->
     <div data-include="footer"></div>
 

@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadPublicaciones();
     bindModal();
+    bindModalVendido();
 });
 
 async function loadPublicaciones() {
@@ -44,17 +45,37 @@ async function loadPublicaciones() {
             });
             return;
         }
-        container.innerHTML = vehiculos.map((v) => Components.publicacionCard(v, {
-            actions: `
-                <a href="${route('car-detail')}?id=${encodeURIComponent(v.idVehiculo)}" class="btn btn-ghost btn-sm">Ver</a>
-                <button class="btn btn-primary btn-sm" data-edit="${escapeHtml(v.idVehiculo)}">Editar</button>
-                <button class="btn btn-ghost btn-sm" data-delete="${escapeHtml(v.idVehiculo)}" style="color: var(--color-danger, #f87171);">Eliminar</button>`
-        })).join('');
+        container.innerHTML = vehiculos.map((v) => {
+            const id = escapeHtml(v.idVehiculo);
+            const ver = `<a href="${route('car-detail')}?id=${encodeURIComponent(v.idVehiculo)}" class="btn btn-ghost btn-sm">Ver</a>`;
+            if (v.estado === 'vendido') {
+                return Components.publicacionCard(v, {
+                    badge: `<span class="vendido-badge">✔ Vendido${v.fechaVenta ? ' el ' + formatFechaCorta(v.fechaVenta) : ''}</span>`,
+                    actions: `
+                        ${ver}
+                        <button class="btn btn-ghost btn-sm" data-republicar="${id}">Volver a publicar</button>
+                        <button class="btn btn-ghost btn-sm" data-delete="${id}" style="color: var(--color-danger, #f87171);">Eliminar</button>`,
+                });
+            }
+            return Components.publicacionCard(v, {
+                actions: `
+                    ${ver}
+                    <button class="btn btn-primary btn-sm" data-edit="${id}">Editar</button>
+                    <button class="btn btn-ghost btn-sm" data-vendido="${id}">Marcar vendido</button>
+                    <button class="btn btn-ghost btn-sm" data-delete="${id}" style="color: var(--color-danger, #f87171);">Eliminar</button>`,
+            });
+        }).join('');
         container.querySelectorAll('[data-edit]').forEach(btn => {
             btn.addEventListener('click', () => openEditModal(vehiculos.find((v) => String(v.idVehiculo) === btn.dataset.edit)));
         });
         container.querySelectorAll('[data-delete]').forEach(btn => {
             btn.addEventListener('click', () => eliminarPublicacion(btn.dataset.delete));
+        });
+        container.querySelectorAll('[data-vendido]').forEach(btn => {
+            btn.addEventListener('click', () => abrirModalVendido(vehiculos.find((v) => String(v.idVehiculo) === btn.dataset.vendido)));
+        });
+        container.querySelectorAll('[data-republicar]').forEach(btn => {
+            btn.addEventListener('click', () => volverAPublicar(btn.dataset.republicar, btn));
         });
     } catch (err) {
         console.error('Error cargando publicaciones:', err);
@@ -339,5 +360,101 @@ async function subirFotosEdicion(fileList) {
         renderEditPhotosGrid();
     } catch (err) {
         showAlert('editFeedback', 'No se pudieron subir las fotos: ' + err.message, 'error');
+    }
+}
+
+
+/* =========================================================
+   Marcar como vendido (extra #6)
+   El vendedor elige al comprador entre quienes le consultaron por
+   el auto. Ese comprador es el único que después puede calificarlo.
+   ========================================================= */
+function formatFechaCorta(fecha) {
+    const d = new Date(fecha);
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function bindModalVendido() {
+    const modal = document.getElementById('vendidoModal');
+    if (!modal) return;
+    const cerrar = () => {
+        modal.classList.add('hidden');
+        modal.setAttribute('aria-hidden', 'true');
+    };
+    document.getElementById('vendidoModalClose').addEventListener('click', cerrar);
+    document.getElementById('vendidoCancelBtn').addEventListener('click', cerrar);
+    modal.addEventListener('click', (e) => { if (e.target === modal) cerrar(); });
+
+    document.getElementById('vendidoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('vendidoId').value;
+        const elegido = document.querySelector('input[name="vendidoComprador"]:checked');
+        if (!elegido) {
+            showAlert('vendidoFeedback', 'Elegí a quién se lo vendiste.', 'error');
+            return;
+        }
+        const body = elegido.value ? { idComprador: elegido.value } : {};
+        const btn = document.getElementById('vendidoConfirmBtn');
+        setButtonLoading(btn, true, 'Guardando...');
+        try {
+            await apiCall(`/vehiculos/${encodeURIComponent(id)}/vendido`, {
+                method: 'PATCH',
+                body: JSON.stringify(body),
+            });
+            cerrar();
+            showAlert('feedback', elegido.value
+                ? '¡Listo! Marcamos el auto como vendido y le avisamos al comprador para que te califique.'
+                : 'Listo, el auto quedó marcado como vendido y ya no aparece en el catálogo.', 'success');
+            await loadPublicaciones();
+        } catch (err) {
+            showAlert('vendidoFeedback', err.message, 'error');
+        } finally {
+            setButtonLoading(btn, false);
+        }
+    });
+}
+
+async function abrirModalVendido(v) {
+    if (!v) return;
+    const modal = document.getElementById('vendidoModal');
+    document.getElementById('vendidoId').value = v.idVehiculo;
+    document.getElementById('vendidoAuto').textContent = `${v.marca} ${v.modelo}${v.anio ? ' ' + v.anio : ''}`;
+    clearAlert('vendidoFeedback');
+    const lista = document.getElementById('vendidoCompradores');
+    lista.innerHTML = '<p class="form-hint">Cargando interesados...</p>';
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden', 'false');
+
+    const opcionFuera = `
+        <label class="comprador-opcion">
+            <input type="radio" name="vendidoComprador" value="">
+            <span class="comprador-nombre">Lo vendí por fuera de CATO Group</span>
+            <span class="comprador-detalle">Nadie podrá calificar esta venta.</span>
+        </label>`;
+    try {
+        const interesados = await apiCall(`/vehiculos/${encodeURIComponent(v.idVehiculo)}/interesados`);
+        const opciones = (interesados || []).map((i) => `
+            <label class="comprador-opcion">
+                <input type="radio" name="vendidoComprador" value="${escapeHtml(i.idUsuario)}">
+                <span class="comprador-nombre">${escapeHtml(i.nombre)}</span>
+                <span class="comprador-detalle">Última consulta: ${formatFechaCorta(i.ultimaConsulta)}</span>
+            </label>`).join('');
+        lista.innerHTML = (opciones || '<p class="form-hint">Nadie consultó todavía por este auto.</p>') + opcionFuera;
+    } catch (err) {
+        lista.innerHTML = opcionFuera;
+        showAlert('vendidoFeedback', 'No pudimos cargar los interesados: ' + err.message, 'error');
+    }
+}
+
+async function volverAPublicar(id, btn) {
+    if (!confirm('¿Volver a publicar este auto? Va a aparecer de nuevo en el catálogo.')) return;
+    setButtonLoading(btn, true, '...');
+    try {
+        await apiCall(`/vehiculos/${encodeURIComponent(id)}/disponible`, { method: 'PATCH' });
+        showAlert('feedback', 'El auto volvió al catálogo.', 'success');
+        await loadPublicaciones();
+    } catch (err) {
+        showAlert('feedback', err.message, 'error');
+        setButtonLoading(btn, false);
     }
 }

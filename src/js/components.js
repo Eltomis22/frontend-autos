@@ -224,19 +224,20 @@ const Components = (() => {
     }
 
 
-    function publicacionCard(car, { actions = '' } = {}) {
+    function publicacionCard(car, { actions = '', badge = '' } = {}) {
         const foto = primaryImage(car);
         const meta = [];
         if (car.anio) meta.push(`Año ${car.anio}`);
         if (car.kilometraje != null) meta.push(formatKm(car.kilometraje));
         return `
-            <article class="publicacion-card">
+            <article class="publicacion-card${car.estado === 'vendido' ? ' is-vendido' : ''}">
                 <div class="publicacion-image">
                     ${foto
                         ? `<img src="${escapeHtml(foto)}" alt="${escapeHtml(car.marca)} ${escapeHtml(car.modelo)}">`
                         : `<div class="no-image">Sin foto</div>`}
                 </div>
                 <div class="publicacion-body">
+                    ${badge}
                     <h3 class="publicacion-title">${escapeHtml(car.marca)} ${escapeHtml(car.modelo)}</h3>
                     <span class="publicacion-meta">${meta.join(' · ') || 'Sin detalles'}</span>
                     <span class="publicacion-meta">📍 ${escapeHtml(car.ubicacion || 'Sin ubicación')}</span>

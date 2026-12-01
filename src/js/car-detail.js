@@ -41,7 +41,7 @@ async function loadCarDetail(id) {
 
         // Estos fetches son OPCIONALES — si fallan no rompemos la página,
         // simplemente no mostramos el panel correspondiente.
-        const [iaAnalysis, historial, duplicados, relacionados, esFavorito] = await Promise.all([
+        const [iaAnalysis, historial, duplicados, relacionados, esFavorito, calificacionAuto, resumenVendedor] = await Promise.all([
             apiCall(`/ia/analizar/${id}`).catch(() => null),
             apiCall(`/vehiculos/${id}/historial-precio`).catch(() => []),
             apiCall(`/vehiculos/${id}/duplicados`).catch(() => []),
@@ -51,6 +51,11 @@ async function loadCarDetail(id) {
                     .then((ids) => Array.isArray(ids) && ids.map(String).includes(String(id)))
                     .catch(() => false)
                 : Promise.resolve(false),
+            // Calificación de esta venta (extra #6) y reputación del vendedor.
+            apiCall(`/calificaciones/vehiculo/${id}`).catch(() => null),
+            car.idVendedor
+                ? apiCall(`/calificaciones/vendedor/${car.idVendedor}`).catch(() => null)
+                : Promise.resolve(null),
         ]);
 
         displayCarDetail(car, iaAnalysis, {
@@ -58,6 +63,8 @@ async function loadCarDetail(id) {
             duplicados,
             relacionados,
             esFavorito,
+            calificacionAuto,
+            resumenVendedor,
         });
     } catch (error) {
         console.error('Error cargando detalle:', error);
@@ -82,7 +89,10 @@ function displayCarDetail(car, ia, extras = {}) {
         duplicados = [],
         relacionados = [],
         esFavorito = false,
+        calificacionAuto = null,
+        resumenVendedor = null,
     } = extras;
+    const vendido = car.estado === 'vendido';
 
     const container = document.getElementById('carDetail');
     container.innerHTML = `
@@ -113,7 +123,7 @@ function displayCarDetail(car, ia, extras = {}) {
                         <p>${escapeHtml(car.descripcion)}</p>
                     </div>` : ''}
 
-                ${renderSellerCard(car.vendedor)}
+                ${renderSellerCard(car.vendedor, resumenVendedor)}
             </div>
 
             <div class="detail-info">
@@ -125,6 +135,7 @@ function displayCarDetail(car, ia, extras = {}) {
                 </div>
                 <div class="location">📍 ${escapeHtml(car.ubicacion || 'Ubicación no especificada')}</div>
                 <div class="price">${formatPrice(car.precio)}</div>
+                ${vendido ? `<div class="vendido-aviso">✔ Este auto ya fue vendido${car.fechaVenta ? ' el ' + new Date(car.fechaVenta).toLocaleDateString('es-AR') : ''}.</div>` : ''}
 
                 <div class="detail-specs">
                     ${spec('Año', car.anio)}
@@ -149,6 +160,7 @@ function displayCarDetail(car, ia, extras = {}) {
 
         <!-- Contacto al vendedor en su propia card a todo lo ancho:
              el textarea queda más cómodo en lugar de una columna estrecha. -->
+        ${vendido ? renderSeccionCalificacion(calificacionAuto) : `
         <section class="detail-contact">
             <div class="card">
                 <div class="card-body">
@@ -166,7 +178,7 @@ function displayCarDetail(car, ia, extras = {}) {
                     </p>
                 </div>
             </div>
-        </section>
+        </section>`}
 
         <!-- Reportar al final, como acción discreta. -->
         ${renderReporteBtn(car.idVehiculo)}
@@ -192,8 +204,11 @@ function displayCarDetail(car, ia, extras = {}) {
     bindReporteBtn(car.idVehiculo);
     bindLightbox(imagenes);
 
+    bindFormCalificacion(car.idVehiculo, car.idVendedor);
+
     // Formulario de contacto real — persiste la consulta en el backend (POST /consultas).
-    document.getElementById('contactForm').addEventListener('submit', async (e) => {
+    // Si el auto está vendido el formulario no existe.
+    document.getElementById('contactForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('contactBtn');
         const message = document.getElementById('message').value.trim();
@@ -224,7 +239,7 @@ function displayCarDetail(car, ia, extras = {}) {
     });
 }
 
-function renderSellerCard(vendedor) {
+function renderSellerCard(vendedor, resumen = null) {
     if (!vendedor) return '';
     const nombre = (vendedor.nombre || '').trim() || 'Vendedor particular';
     const iniciales = nombre
@@ -246,6 +261,7 @@ function renderSellerCard(vendedor) {
                 <span class="seller-label">Publicado por</span>
                 <span class="seller-name">${escapeHtml(nombre)}</span>
                 <span class="seller-meta">${escapeHtml(meta)}</span>
+                ${renderReputacion(resumen)}
             </div>
             <span class="seller-badge">Vendedor</span>
         </div>`;
@@ -789,4 +805,122 @@ function renderRelacionados(relacionados) {
                 ${relacionados.map((car) => Components.carCard(car)).join('')}
             </div>
         </section>`;
+}
+
+
+/* =========================================================
+   Calificaciones (extra #6)
+   ========================================================= */
+function estrellas(puntaje) {
+    const n = Math.max(0, Math.min(5, Math.round(Number(puntaje) || 0)));
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+}
+
+function renderReputacion(resumen) {
+    if (!resumen) return '';
+    if (!resumen.cantidad) {
+        return '<span class="seller-rating seller-rating-vacia">Todavía sin calificaciones</span>';
+    }
+    const txt = resumen.cantidad === 1 ? '1 calificación' : `${resumen.cantidad} calificaciones`;
+    return `
+        <span class="seller-rating" title="Promedio ${resumen.promedio} de 5">
+            <span class="stars" aria-hidden="true">${estrellas(resumen.promedio)}</span>
+            <strong>${escapeHtml(String(resumen.promedio))}</strong>
+            <span class="seller-rating-count">· ${txt}</span>
+        </span>`;
+}
+
+function renderSeccionCalificacion(info) {
+    const calif = info && info.calificacion;
+    let cuerpo;
+    if (calif) {
+        cuerpo = `
+            <div class="calificacion-hecha">
+                <div class="calificacion-stars" aria-label="${calif.puntaje} de 5 estrellas">${estrellas(calif.puntaje)}</div>
+                ${calif.comentario ? `<p class="calificacion-comentario">“${escapeHtml(calif.comentario)}”</p>` : ''}
+                <span class="calificacion-autor">${escapeHtml(calif.comprador)} · ${new Date(calif.fecha).toLocaleDateString('es-AR')}</span>
+            </div>`;
+    } else if (info && info.puedeCalificar) {
+        cuerpo = `
+            <p class="form-hint" style="margin-bottom: 0.8rem;">
+                Compraste este auto. Contá cómo fue la experiencia con el vendedor: tu calificación
+                aparece en su perfil y ayuda a otros compradores.
+            </p>
+            <div id="calificacionMessage"></div>
+            <form id="calificacionForm">
+                <div class="star-picker" role="radiogroup" aria-label="Puntaje">
+                    ${[1, 2, 3, 4, 5].map((n) => `
+                        <button type="button" class="star-btn" data-puntaje="${n}" role="radio" aria-checked="false" aria-label="${n} estrella${n > 1 ? 's' : ''}">★</button>`).join('')}
+                    <span class="star-picker-label" id="starLabel">Elegí un puntaje</span>
+                </div>
+                <div class="form-group">
+                    <label for="calificacionComentario">Comentario (opcional)</label>
+                    <textarea id="calificacionComentario" maxlength="500" placeholder="¿Cómo te atendió? ¿El auto estaba como en la publicación?"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="calificacionBtn">Enviar calificación</button>
+            </form>`;
+    } else {
+        cuerpo = '<p class="form-hint">Este auto ya no recibe consultas. Mirá los relacionados más abajo.</p>';
+    }
+    return `
+        <section class="detail-contact" id="seccionCalificacion">
+            <div class="card">
+                <div class="card-body">
+                    <h3 style="font-weight:700;margin-bottom:0.8rem;">${calif ? 'Calificación del comprador' : info && info.puedeCalificar ? 'Calificá al vendedor' : 'Vehículo vendido'}</h3>
+                    ${cuerpo}
+                </div>
+            </div>
+        </section>`;
+}
+
+const ETIQUETAS_PUNTAJE = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
+
+function bindFormCalificacion(idVehiculo, idVendedor) {
+    const form = document.getElementById('calificacionForm');
+    if (!form) return;
+    let puntaje = 0;
+    const botones = form.querySelectorAll('.star-btn');
+    const pintar = (hasta) => botones.forEach((b) => b.classList.toggle('is-on', Number(b.dataset.puntaje) <= hasta));
+    botones.forEach((b) => {
+        const n = Number(b.dataset.puntaje);
+        b.addEventListener('mouseenter', () => pintar(n));
+        b.addEventListener('mouseleave', () => pintar(puntaje));
+        b.addEventListener('click', () => {
+            puntaje = n;
+            pintar(n);
+            botones.forEach((x) => x.setAttribute('aria-checked', String(Number(x.dataset.puntaje) === n)));
+            document.getElementById('starLabel').textContent = ETIQUETAS_PUNTAJE[n];
+        });
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!puntaje) {
+            showAlert('calificacionMessage', 'Elegí de 1 a 5 estrellas.', 'error');
+            return;
+        }
+        const btn = document.getElementById('calificacionBtn');
+        const comentario = document.getElementById('calificacionComentario').value.trim();
+        setButtonLoading(btn, true, 'Enviando...');
+        try {
+            const calificacion = await apiCall('/calificaciones', {
+                method: 'POST',
+                body: JSON.stringify({ idVehiculo, puntaje, ...(comentario ? { comentario } : {}) }),
+            });
+            document.getElementById('seccionCalificacion').outerHTML =
+                renderSeccionCalificacion({ calificacion, puedeCalificar: false });
+            document.querySelector('#seccionCalificacion .card-body').insertAdjacentHTML('beforeend',
+                '<div class="alert alert-success" style="margin-top:0.9rem;"><strong>✓</strong> ¡Gracias! Tu calificación ya figura en el perfil del vendedor.</div>');
+            // Refrescamos el promedio del vendedor en su tarjeta.
+            if (idVendedor) {
+                apiCall(`/calificaciones/vendedor/${idVendedor}`).then((r) => {
+                    const actual = document.querySelector('.seller-card .seller-rating');
+                    if (actual) actual.outerHTML = renderReputacion(r);
+                }).catch(() => {});
+            }
+        } catch (err) {
+            showAlert('calificacionMessage', err.message, 'error');
+            setButtonLoading(btn, false);
+        }
+    });
 }

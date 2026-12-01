@@ -768,3 +768,94 @@
     min-height: 110px;
 }
 
+
+/* ---------- Venta y calificaciones (extra #6) ---------- */
+.vendido-aviso {
+    margin: 0.4rem 0 0.8rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: var(--radius-md, 10px);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--color-success);
+    background: var(--color-success-soft);
+}
+
+.seller-card .seller-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    color: var(--color-text);
+    margin-top: 0.15rem;
+}
+
+.seller-rating .stars,
+.calificacion-stars {
+    color: #d97706;
+    letter-spacing: 0.05em;
+}
+
+.seller-rating-count,
+.seller-rating-vacia {
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+}
+
+.calificacion-hecha {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.calificacion-stars {
+    font-size: 1.4rem;
+}
+
+.calificacion-comentario {
+    margin: 0;
+    font-style: italic;
+    color: var(--color-text);
+}
+
+.calificacion-autor {
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+}
+
+.star-picker {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    margin-bottom: 1rem;
+}
+
+.star-btn {
+    background: none;
+    border: none;
+    padding: 0.1rem 0.15rem;
+    font-size: 1.9rem;
+    line-height: 1;
+    color: var(--color-border);
+    cursor: pointer;
+    transition: color 0.12s, transform 0.12s;
+}
+
+.star-btn.is-on {
+    color: #d97706;
+}
+
+.star-btn:hover {
+    transform: scale(1.12);
+}
+
+.star-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.star-picker-label {
+    margin-left: 0.6rem;
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+}
