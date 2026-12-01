@@ -1,0 +1,264 @@
+/* ==========================================================
+   pages/vendedores.css — ranking de vendedores y perfil
+   público del vendedor (extra #7). También lo usa la
+   sección "Vendedores mejor calificados" del inicio.
+   ========================================================== */
+
+/* ---------- Piezas compartidas ---------- */
+.vendedor-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--color-surface-dark);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+}
+
+.vendedor-avatar-sm { width: 40px; height: 40px; font-size: 0.9rem; }
+.vendedor-avatar-lg { width: 84px; height: 84px; font-size: 1.8rem; }
+
+.vendedor-estrellas {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+    color: var(--color-text);
+}
+
+.vendedor-estrellas .stars,
+.perfil-promedio .stars,
+.comentario .stars {
+    color: #d97706;
+    letter-spacing: 0.05em;
+}
+
+/* ---------- Podio (3 primeros) ---------- */
+.podio {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+    margin-top: 1.2rem;
+    align-items: end;
+}
+
+.podio-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.45rem;
+    padding: 1.6rem 1.2rem 1.4rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.podio-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* El primero un poco más alto, como en un podio. */
+.podio-1 {
+    order: 2;
+    padding-top: 2.2rem;
+    border-color: #f5d27a;
+    box-shadow: 0 0 0 1px #f5d27a, var(--shadow-sm);
+}
+.podio-2 { order: 1; }
+.podio-3 { order: 3; }
+
+.podio-medalla { font-size: 1.8rem; line-height: 1; }
+.podio-nombre { font-weight: 700; font-size: 1.08rem; }
+.podio-datos,
+.podio-miembro { font-size: 0.82rem; color: var(--color-text-muted); }
+
+/* ---------- Lista desde el puesto 4 ---------- */
+.ranking-lista {
+    list-style: none;
+    margin: 1.4rem 0 0;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    overflow: hidden;
+}
+
+.ranking-lista li + li { border-top: 1px solid var(--color-border); }
+
+.ranking-fila {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.8rem 1.1rem;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.ranking-fila:hover { background: var(--color-surface-2); }
+
+.ranking-pos {
+    width: 1.8rem;
+    text-align: center;
+    font-weight: 800;
+    color: var(--color-text-subtle);
+}
+
+.ranking-cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.ranking-nombre { font-weight: 600; }
+.ranking-datos { font-size: 0.82rem; color: var(--color-text-muted); }
+
+.ranking-ayuda {
+    margin-top: 2rem;
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+}
+
+.ranking-ayuda summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.ranking-ayuda p { margin: 0.7rem 0 0; line-height: 1.55; }
+
+/* ---------- Perfil del vendedor ---------- */
+.perfil-header {
+    display: flex;
+    align-items: center;
+    gap: 1.3rem;
+    flex-wrap: wrap;
+    padding: 1.6rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.perfil-info { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 0.25rem; }
+.perfil-info h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.01em; }
+.perfil-meta { color: var(--color-text-muted); font-size: 0.88rem; }
+
+.perfil-ranking {
+    align-self: flex-start;
+    margin-top: 0.3rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: #fdf3d7;
+    color: #92400e;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.perfil-stats { display: flex; gap: 0.8rem; }
+
+.perfil-stat {
+    min-width: 96px;
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+}
+
+.perfil-stat strong { font-size: 1.4rem; color: var(--color-text); }
+.perfil-stat span { font-size: 0.78rem; color: var(--color-text-muted); }
+
+.perfil-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) 2fr;
+    gap: 1.2rem;
+    margin-top: 1.2rem;
+}
+
+.perfil-card {
+    padding: 1.3rem 1.4rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+.perfil-card h2 {
+    margin: 0 0 1rem;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+}
+
+.perfil-promedio { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1rem; }
+.perfil-promedio > strong { font-size: 2.6rem; line-height: 1; color: var(--color-text); }
+.perfil-promedio .stars { display: block; font-size: 1.15rem; }
+
+.dist { display: flex; flex-direction: column; gap: 0.45rem; }
+
+.dist-fila {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr 1.6rem;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}
+
+.dist-barra {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-surface-3);
+    overflow: hidden;
+}
+
+.dist-barra span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #d97706;
+}
+
+.dist-valor { text-align: right; }
+
+.comentarios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+
+.comentario { padding: 0.8rem 0; }
+.comentario + .comentario { border-top: 1px solid var(--color-border); }
+.comentario:first-child { padding-top: 0; }
+.comentario-top { display: flex; justify-content: space-between; gap: 1rem; }
+.comentario-fecha,
+.comentario-autor { font-size: 0.8rem; color: var(--color-text-muted); }
+.comentario p { margin: 0.35rem 0; font-style: italic; color: var(--color-text); }
+
+.perfil-autos { margin-top: 2rem; }
+.perfil-vacio { color: var(--color-text-muted); font-size: 0.92rem; margin: 0; }
+
+/* ---------- Inicio: vendedores destacados ---------- */
+.home-vendedores { margin-top: 1.2rem; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .perfil-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+    .podio { grid-template-columns: 1fr; }
+    .podio-1, .podio-2, .podio-3 { order: 0; }
+    .podio-1 { padding-top: 1.6rem; }
+    .perfil-stats { width: 100%; }
+    .perfil-stat { flex: 1; min-width: 0; padding: 0.6rem 0.35rem; }
+    .perfil-stat span { font-size: 0.72rem; overflow-wrap: anywhere; }
+    .ranking-fila .vendedor-estrellas .stars { display: none; }
+}

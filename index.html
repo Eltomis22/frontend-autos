@@ -100,6 +100,18 @@
             <p class="trending-terms hidden" id="trendingTerminos"></p>
         </section>
 
+        <!-- Extra #7: vendedores mejor calificados (se oculta si todavía no hay calificaciones) -->
+        <section class="container hidden" id="vendedoresSection" aria-labelledby="vendedoresTitle">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title" id="vendedoresTitle" style="margin-bottom: 0.3rem;">🏆 Vendedores mejor calificados</h2>
+                    <p class="section-subtitle" style="margin-bottom: 0;">Calificados por compradores que ya concretaron su compra.</p>
+                </div>
+                <a href="src/views/vendedores.html" class="btn btn-ghost">Ver el ranking completo →</a>
+            </div>
+            <div class="podio home-vendedores" id="vendedoresContainer"></div>
+        </section>
+
         <section class="features">
             <div class="features-container">
                 <h2 class="section-title">Por qué elegir CATO Group</h2>
@@ -184,6 +196,7 @@
             loadRecomendados();
             loadLatestCars();
             loadTrending();
+            loadMejoresVendedores();
         });
 
         /* ---------- Extra #1: recomendados para vos ---------- */
@@ -207,6 +220,31 @@
             document.getElementById('recomendadosContainer').innerHTML =
                 `<div class="cars-grid">${lista.map((r) => Components.carCard(r.vehiculo, { motivos: r.motivos })).join('')}</div>`;
             document.getElementById('recomendadosSection').classList.remove('hidden');
+        }
+
+        /* ---------- Extra #7: vendedores mejor calificados ---------- */
+
+        async function loadMejoresVendedores() {
+            let ranking;
+            try {
+                ranking = await apiCall('/calificaciones/ranking?limite=3');
+            } catch {
+                return; // es un extra: si falla, la sección queda oculta
+            }
+            if (!Array.isArray(ranking) || ranking.length === 0) return;
+            const medallas = ['🥇', '🥈', '🥉'];
+            document.getElementById('vendedoresContainer').innerHTML = ranking.map((v) => `
+                <a class="podio-card podio-${v.posicion}" href="${Components.vendedorHref(v.idVendedor)}">
+                    <span class="podio-medalla" aria-label="Puesto ${v.posicion}">${medallas[v.posicion - 1]}</span>
+                    <span class="vendedor-avatar" aria-hidden="true">${escapeHtml(Components.iniciales(v.nombre))}</span>
+                    <span class="podio-nombre">${escapeHtml(v.nombre)}</span>
+                    <span class="vendedor-estrellas" aria-label="Promedio ${v.promedio} de 5">
+                        <span class="stars" aria-hidden="true">${Components.estrellas(v.promedio)}</span>
+                        <strong>${v.promedio.toLocaleString('es-AR')}</strong>
+                    </span>
+                    <span class="podio-datos">${Components.cantidadCalificaciones(v.cantidad)} · ${v.ventas === 1 ? '1 venta' : v.ventas + ' ventas'}</span>
+                </a>`).join('');
+            document.getElementById('vendedoresSection').classList.remove('hidden');
         }
 
         /* ---------- Extra #20: lo más buscado ---------- */

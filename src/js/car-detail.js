@@ -123,7 +123,7 @@ function displayCarDetail(car, ia, extras = {}) {
                         <p>${escapeHtml(car.descripcion)}</p>
                     </div>` : ''}
 
-                ${renderSellerCard(car.vendedor, resumenVendedor)}
+                ${renderSellerCard(car.vendedor, resumenVendedor, car.idVendedor)}
             </div>
 
             <div class="detail-info">
@@ -239,15 +239,10 @@ function displayCarDetail(car, ia, extras = {}) {
     });
 }
 
-function renderSellerCard(vendedor, resumen = null) {
+function renderSellerCard(vendedor, resumen = null, idVendedor = null) {
     if (!vendedor) return '';
     const nombre = (vendedor.nombre || '').trim() || 'Vendedor particular';
-    const iniciales = nombre
-        .split(/\s+/)
-        .map((p) => p.charAt(0).toUpperCase())
-        .filter(Boolean)
-        .slice(0, 2)
-        .join('') || 'V';
+    const iniciales = Components.iniciales(nombre);
     const fecha = vendedor.fechaCreacion ? new Date(vendedor.fechaCreacion) : null;
     const anioMiembro = fecha && !isNaN(fecha.getTime()) ? fecha.getFullYear() : null;
     const meta = anioMiembro
@@ -259,9 +254,12 @@ function renderSellerCard(vendedor, resumen = null) {
             <div class="seller-avatar" aria-hidden="true">${escapeHtml(iniciales)}</div>
             <div class="seller-body">
                 <span class="seller-label">Publicado por</span>
-                <span class="seller-name">${escapeHtml(nombre)}</span>
+                ${idVendedor
+                    ? `<a class="seller-name seller-link" href="${Components.vendedorHref(idVendedor)}">${escapeHtml(nombre)}</a>`
+                    : `<span class="seller-name">${escapeHtml(nombre)}</span>`}
                 <span class="seller-meta">${escapeHtml(meta)}</span>
                 ${renderReputacion(resumen)}
+                ${idVendedor ? `<a class="seller-perfil-link" href="${Components.vendedorHref(idVendedor)}">Ver perfil y calificaciones →</a>` : ''}
             </div>
             <span class="seller-badge">Vendedor</span>
         </div>`;
@@ -811,17 +809,14 @@ function renderRelacionados(relacionados) {
 /* =========================================================
    Calificaciones (extra #6)
    ========================================================= */
-function estrellas(puntaje) {
-    const n = Math.max(0, Math.min(5, Math.round(Number(puntaje) || 0)));
-    return '★'.repeat(n) + '☆'.repeat(5 - n);
-}
+const estrellas = Components.estrellas;
 
 function renderReputacion(resumen) {
     if (!resumen) return '';
     if (!resumen.cantidad) {
         return '<span class="seller-rating seller-rating-vacia">Todavía sin calificaciones</span>';
     }
-    const txt = resumen.cantidad === 1 ? '1 calificación' : `${resumen.cantidad} calificaciones`;
+    const txt = Components.cantidadCalificaciones(resumen.cantidad);
     return `
         <span class="seller-rating" title="Promedio ${resumen.promedio} de 5">
             <span class="stars" aria-hidden="true">${estrellas(resumen.promedio)}</span>

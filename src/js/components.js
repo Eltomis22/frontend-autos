@@ -76,6 +76,31 @@ const Components = (() => {
     }
 
 
+    /* ---------- Vendedores y calificaciones (extras #6 y #7) ---------- */
+
+    /** "★★★★☆" a partir de un puntaje de 0 a 5 (se redondea). */
+    function estrellas(puntaje) {
+        const n = Math.max(0, Math.min(5, Math.round(Number(puntaje) || 0)));
+        return '★'.repeat(n) + '☆'.repeat(5 - n);
+    }
+
+    /** Iniciales para el avatar: "Marcela Gómez" → "MG". */
+    function iniciales(nombre) {
+        return (nombre || '').trim().split(/\s+/)
+            .map((p) => p.charAt(0).toUpperCase())
+            .filter(Boolean).slice(0, 2).join('') || 'V';
+    }
+
+    /** Enlace al perfil público de un vendedor. */
+    function vendedorHref(idVendedor) {
+        return `${route('vendedor')}?id=${encodeURIComponent(idVendedor)}`;
+    }
+
+    /** "1 calificación" / "3 calificaciones". */
+    function cantidadCalificaciones(n) {
+        return n === 1 ? '1 calificación' : `${n} calificaciones`;
+    }
+
     /* ---------- Tarjeta de vehículo ---------- */
 
     /**
@@ -283,6 +308,10 @@ const Components = (() => {
         consultaVehiculoHeader,
         consultaCard,
         publicacionCard,
+        estrellas,
+        iniciales,
+        vendedorHref,
+        cantidadCalificaciones,
         photosGrid,
     };
 })();

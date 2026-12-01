@@ -859,3 +859,25 @@
     font-size: 0.88rem;
     color: var(--color-text-muted);
 }
+
+/* ---------- Enlace al perfil del vendedor (extra #7) ---------- */
+.seller-card .seller-link {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.seller-card .seller-link:hover {
+    text-decoration: underline;
+}
+
+.seller-card .seller-perfil-link {
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.seller-card .seller-perfil-link:hover {
+    text-decoration: underline;
+}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mejores vendedores — CATO Group</title>
+    <meta name="description" content="Ranking de los vendedores mejor calificados de CATO Group.">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Header inyectado desde partials/header.html por layout.js -->
+    <div data-include="header"></div>
+
+    <main>
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h1 class="section-title" style="margin-bottom: 0.3rem;">🏆 Mejores vendedores</h1>
+                    <p class="section-subtitle" style="margin-bottom: 0;">Los vendedores mejor calificados por compradores que concretaron una compra en CATO Group.</p>
+                </div>
+            </div>
+
+            <div id="rankingContent">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+
+            <details class="ranking-ayuda">
+                <summary>¿Cómo se arma el ranking?</summary>
+                <p>
+                    Solo pueden calificar los compradores a los que el vendedor les marcó la venta, una vez por auto.
+                    Para que un vendedor con una sola calificación de 5 estrellas no quede arriba de otro con muchas
+                    buenas calificaciones, cada vendedor arranca con 3 calificaciones "neutras" de 3 estrellas que
+                    se suman a las reales. Con pocas calificaciones el puntaje queda cerca de 3 y, a medida que
+                    suma ventas calificadas, se acerca a su promedio real.
+                </p>
+                <p>Ejemplo: una sola calificación de 5 da un puntaje de 3,5; ocho calificaciones con promedio 4,8 dan 4,27.</p>
+            </details>
+        </div>
+    </main>
+
+    <!-- Footer inyectado desde partials/footer.html por layout.js -->
+    <div data-include="footer"></div>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/layout.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/vendedores.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => Layout.init('vendedores'));
+    </script>
+</body>
+</html>

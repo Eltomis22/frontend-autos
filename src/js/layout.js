@@ -58,6 +58,7 @@ const Layout = (() => {
             INDEX: indexPath(),
             LINK_CARS: route('cars'),
             LINK_PUBLISH: route('publish'),
+            LINK_VENDEDORES: route('vendedores'),
             LINK_LOGIN: route('login'),
             LINK_REGISTER: route('register'),
         };
