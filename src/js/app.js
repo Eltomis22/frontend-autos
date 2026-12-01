@@ -141,6 +141,12 @@ function renderNavbar(current = '') {
         html += link(route('dashboard'), 'Estadísticas', 'dashboard');
     }
 
+    // Extra #17: el asesor tiene su panel y la página pública de consejos.
+    if (logged && rol === 'asesor') {
+        html += link(route('asesor'), 'Panel del asesor', 'asesor');
+        html += link(route('consejos'), 'Consejos', 'consejos');
+    }
+
     if (logged && rol === 'comprador') {
         html += link(route('mis-favoritos'), 'Mis favoritos', 'mis-favoritos');
         html += link(route('mis-consultas'), 'Mis consultas', 'mis-consultas');
@@ -256,6 +262,7 @@ const Notificaciones = (() => {
         oferta_superada: '⚠️',
         subasta_ganada: '🏆',
         subasta_finalizada: '🏁',
+        recomendacion_asesor: '💡',
     };
     const CAMPANA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
 

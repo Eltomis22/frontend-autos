@@ -37,7 +37,8 @@ async function handleLogin(e) {
 
         Auth.setSession(token, rol, user);
         showAlert('message', 'Sesión iniciada. Redirigiendo...', 'success');
-        setTimeout(() => window.location.href = 'cars.html', 700);
+        // El asesor entra directo a su panel (extra #17).
+        setTimeout(() => window.location.href = rol === 'asesor' ? 'asesor.html' : 'cars.html', 700);
     } catch (err) {
         showAlert('message', 'No se pudo iniciar sesión: ' + err.message, 'error');
     } finally {

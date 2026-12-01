@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consejos del asesor — CATO Group</title>
+    <meta name="description" content="Recomendaciones de los asesores de CATO Group: oportunidades, tendencias del mercado y precauciones al comprar un usado.">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Header inyectado desde partials/header.html por layout.js -->
+    <div data-include="header"></div>
+
+    <main>
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h1 class="section-title" style="margin-bottom: 0.3rem;">💡 Consejos del asesor</h1>
+                    <p class="section-subtitle" style="margin-bottom: 0;">Nuestros asesores siguen los precios, las ventas y lo que más se busca, y publican lo que conviene saber antes de comprar.</p>
+                </div>
+            </div>
+
+            <div class="view-toggle reco-filtros" role="group" aria-label="Filtrar por tipo">
+                <button type="button" class="view-toggle-btn is-active" data-tipo="" aria-pressed="true">Todos</button>
+                <button type="button" class="view-toggle-btn" data-tipo="oportunidad" aria-pressed="false">💡 Oportunidades</button>
+                <button type="button" class="view-toggle-btn" data-tipo="tendencia" aria-pressed="false">📈 Tendencias</button>
+                <button type="button" class="view-toggle-btn" data-tipo="precaucion" aria-pressed="false">⚠️ Precauciones</button>
+            </div>
+
+            <div id="consejosContainer">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer inyectado desde partials/footer.html por layout.js -->
+    <div data-include="footer"></div>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/layout.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/consejos.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => Layout.init('consejos'));
+    </script>
+</body>
+</html>

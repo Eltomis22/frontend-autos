@@ -112,6 +112,18 @@
             <div class="podio home-vendedores" id="vendedoresContainer"></div>
         </section>
 
+        <!-- Extra #17: consejos de los asesores (se oculta si no hay) -->
+        <section class="container hidden" id="consejosSection" aria-labelledby="consejosTitle">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title" id="consejosTitle" style="margin-bottom: 0.3rem;">💡 Consejos del asesor</h2>
+                    <p class="section-subtitle" style="margin-bottom: 0;">Oportunidades y tendencias que detectan nuestros asesores en el mercado.</p>
+                </div>
+                <a href="src/views/consejos.html" class="btn btn-ghost">Ver todos →</a>
+            </div>
+            <div class="reco-grid" id="consejosContainer"></div>
+        </section>
+
         <section class="features">
             <div class="features-container">
                 <h2 class="section-title">Por qué elegir CATO Group</h2>
@@ -197,6 +209,7 @@
             loadLatestCars();
             loadTrending();
             loadMejoresVendedores();
+            loadConsejos();
         });
 
         /* ---------- Extra #1: recomendados para vos ---------- */
@@ -220,6 +233,21 @@
             document.getElementById('recomendadosContainer').innerHTML =
                 `<div class="cars-grid">${lista.map((r) => Components.carCard(r.vehiculo, { motivos: r.motivos })).join('')}</div>`;
             document.getElementById('recomendadosSection').classList.remove('hidden');
+        }
+
+        /* ---------- Extra #17: consejos del asesor ---------- */
+
+        async function loadConsejos() {
+            let lista;
+            try {
+                lista = await apiCall('/asesor/recomendaciones?limite=3');
+            } catch {
+                return; // es un extra: si falla, la sección queda oculta
+            }
+            if (!Array.isArray(lista) || lista.length === 0) return;
+            document.getElementById('consejosContainer').innerHTML =
+                lista.map((r) => Components.recomendacionCard(r, { compacta: true })).join('');
+            document.getElementById('consejosSection').classList.remove('hidden');
         }
 
         /* ---------- Extra #7: vendedores mejor calificados ---------- */

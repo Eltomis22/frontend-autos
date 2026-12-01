@@ -38,7 +38,9 @@ async function handleRegister(e) {
         if (data.access_token && data.user) {
             Auth.setSession(data.access_token, data.user.rol, data.user);
             showAlert('message', '¡Cuenta creada! Redirigiendo...', 'success');
-            setTimeout(() => window.location.href = 'cars.html', 900);
+            // El asesor entra directo a su panel (extra #17).
+            const destino = data.user.rol === 'asesor' ? 'asesor.html' : 'cars.html';
+            setTimeout(() => window.location.href = destino, 900);
         } else {
             showAlert('message', 'Cuenta creada. Redirigiendo al login...', 'success');
             setTimeout(() => window.location.href = 'login.html', 1200);

@@ -29,7 +29,7 @@ function renderPerfil(p) {
     const fecha = p.fechaCreacion
         ? new Date(p.fechaCreacion).toLocaleDateString('es-AR', { dateStyle: 'long' })
         : '—';
-    const rolLegible = p.rol === 'vendedor' ? 'Vendedor' : 'Comprador';
+    const rolLegible = { vendedor: 'Vendedor', asesor: 'Asesor', comprador: 'Comprador' }[p.rol] || 'Comprador';
 
     document.getElementById('accountInfo').innerHTML = `
         <div class="account-info-row">

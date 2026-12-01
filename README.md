@@ -13,15 +13,17 @@ Consume la API del backend y ofrece:
 - Catálogo con filtros (marca, modelo, año, precio, km, ubicación).
 - Ficha del vehículo con fotos, datos, vendedor, **valoración automática**, formulario de consulta, simulador de financiación, costos asociados e historial de precios.
 - Comparador de varios autos lado a lado.
-- Registro/login con dos roles:
+- Registro/login con tres roles:
   - **Comprador**: guardar vehículos en favoritos, contactar vendedor, historial de consultas.
   - **Vendedor**: publicar, editar, eliminar autos y responder consultas recibidas.
+  - **Asesor**: analizar el mercado y publicar recomendaciones.
 - Gestión del perfil (nombre, contraseña).
 - Notificaciones: campanita en el navbar con avisos de consultas, respuestas y bajas de precio de favoritos.
 - Historial de búsquedas: el catálogo recuerda las últimas búsquedas del usuario y permite repetirlas con un click.
 - Venta y calificaciones: el vendedor marca un auto como vendido eligiendo al comprador entre quienes le consultaron; ese comprador califica al vendedor con 1 a 5 estrellas y un comentario, y el promedio se ve en la ficha de cada auto.
 - Ranking de vendedores: página "Mejores vendedores" (también enlazada en el inicio y el pie de página) y perfil público de cada vendedor con su promedio, distribución de estrellas, comentarios y autos publicados. Se llega desde la tarjeta del vendedor en la ficha de cada auto.
 - Subastas: al publicar, el vendedor elige precio fijo o subasta con fecha de cierre. Los compradores ofertan desde la ficha (con cuenta regresiva, botones de oferta rápida e historial que se actualiza solo) y siguen sus ofertas en la página "Subastas". Al cerrar, la mejor oferta queda como venta y el ganador puede escribirle al vendedor y calificarlo.
+- Rol asesor: se elige al registrarse. Tiene un panel de mercado (precios por modelo, ventas, demanda según las búsquedas, oportunidades y modelos buscados sin oferta) desde donde publica recomendaciones. Las recomendaciones se ven en "Consejos del asesor", en el inicio y en la ficha de los autos a los que aplican.
 - Dashboard del vendedor (Estadísticas): visitas por día, consultas, favoritos, tasa de consulta y rendimiento de cada publicación.
 - Recomendados para vos: en el inicio, autos sugeridos según búsquedas, favoritos y consultas, cada uno con el motivo.
 - Lo más buscado: ranking de marcas y modelos en el inicio y atajos en el catálogo. El catálogo acepta filtros por URL (`cars.html?marca=Fiat&modelo=Cronos`, `?q=4x4`).

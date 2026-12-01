@@ -101,6 +101,49 @@ const Components = (() => {
         return n === 1 ? '1 calificación' : `${n} calificaciones`;
     }
 
+    /* ---------- Recomendaciones del asesor (extra #17) ---------- */
+
+    const TIPOS_RECOMENDACION = {
+        oportunidad: { icono: '💡', texto: 'Oportunidad' },
+        tendencia: { icono: '📈', texto: 'Tendencia' },
+        precaucion: { icono: '⚠️', texto: 'Precaución' },
+    };
+
+    /**
+     * Tarjeta de una recomendación. `acciones` (HTML) se agrega al pie: el
+     * panel del asesor la usa para Editar / Eliminar.
+     */
+    function recomendacionCard(r, { acciones = '', compacta = false } = {}) {
+        const tipo = TIPOS_RECOMENDACION[r.tipo] || { icono: '💬', texto: r.tipo };
+        const tema = r.marca
+            ? `<a class="reco-tema" href="${route('cars')}?marca=${encodeURIComponent(r.marca)}${r.modelo ? `&modelo=${encodeURIComponent(r.modelo)}` : ''}">${escapeHtml(r.marca)}${r.modelo ? ' ' + escapeHtml(r.modelo) : ''}</a>`
+            : '<span class="reco-tema is-general">General</span>';
+        const v = r.vehiculo;
+        const auto = v ? `
+            <a class="reco-auto" href="${route('car-detail')}?id=${encodeURIComponent(v.idVehiculo)}">
+                <span class="reco-auto-foto">${v.imagen ? `<img src="${escapeHtml(v.imagen)}" alt="">` : ''}</span>
+                <span class="reco-auto-texto">
+                    <strong>${escapeHtml(v.marca)} ${escapeHtml(v.modelo)} ${escapeHtml(v.anio)}</strong>
+                    <span>${formatPrice(v.precio)}${v.estado === 'vendido' ? ' · vendido' : ''}</span>
+                </span>
+            </a>` : '';
+        const fecha = new Date(r.fecha).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
+        return `
+            <article class="reco-card reco-${escapeHtml(r.tipo)}${compacta ? ' is-compacta' : ''}">
+                <div class="reco-top">
+                    <span class="reco-tipo">${tipo.icono} ${tipo.texto}</span>
+                    ${tema}
+                </div>
+                <h3 class="reco-titulo">${escapeHtml(r.titulo)}</h3>
+                <p class="reco-contenido">${escapeHtml(r.contenido)}</p>
+                ${auto}
+                <div class="reco-pie">
+                    <span>${escapeHtml(r.asesor.nombre)} · ${fecha}${r.fechaEdicion ? ' · editado' : ''}</span>
+                    ${acciones}
+                </div>
+            </article>`;
+    }
+
     /* ---------- Subastas (extra #16) ---------- */
 
     function esSubastaActiva(car) {
@@ -380,6 +423,8 @@ const Components = (() => {
         publicacionCard,
         estrellas,
         iniciales,
+        recomendacionCard,
+        TIPOS_RECOMENDACION,
         esSubastaActiva,
         tiempoRestante,
         fechaCierre,

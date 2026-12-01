@@ -41,7 +41,7 @@ async function loadCarDetail(id) {
 
         // Estos fetches son OPCIONALES — si fallan no rompemos la página,
         // simplemente no mostramos el panel correspondiente.
-        const [iaAnalysis, historial, duplicados, relacionados, esFavorito, calificacionAuto, resumenVendedor, subasta] = await Promise.all([
+        const [iaAnalysis, historial, duplicados, relacionados, esFavorito, calificacionAuto, resumenVendedor, subasta, consejos] = await Promise.all([
             apiCall(`/ia/analizar/${id}`).catch(() => null),
             apiCall(`/vehiculos/${id}/historial-precio`).catch(() => []),
             apiCall(`/vehiculos/${id}/duplicados`).catch(() => []),
@@ -60,6 +60,8 @@ async function loadCarDetail(id) {
             car.modalidad === 'subasta'
                 ? apiCall(`/subastas/${id}`).catch(() => null)
                 : Promise.resolve(null),
+            // Extra #17: recomendaciones del asesor sobre este auto, su marca o modelo.
+            apiCall(`/asesor/recomendaciones?vehiculo=${id}&limite=3`).catch(() => []),
         ]);
 
         displayCarDetail(car, iaAnalysis, {
@@ -70,6 +72,7 @@ async function loadCarDetail(id) {
             calificacionAuto,
             resumenVendedor,
             subasta,
+            consejos,
         });
     } catch (error) {
         console.error('Error cargando detalle:', error);
@@ -97,6 +100,7 @@ function displayCarDetail(car, ia, extras = {}) {
         calificacionAuto = null,
         resumenVendedor = null,
         subasta = null,
+        consejos = [],
     } = extras;
     const vendido = car.estado === 'vendido';
     // El ganador de una subasta puede escribirle al vendedor para coordinar.
@@ -170,6 +174,8 @@ function displayCarDetail(car, ia, extras = {}) {
             ${renderSimuladorFinanciacion(precioReferencia)}
             ${renderHistorialPrecio(historial)}
         </section>
+
+        ${renderConsejosAsesor(consejos)}
 
         <!-- Contacto al vendedor en su propia card a todo lo ancho:
              el textarea queda más cómodo en lugar de una columna estrecha. -->
@@ -1100,4 +1106,22 @@ function bindPanelSubasta(idVehiculo, sub) {
         clearInterval(refrescoSubasta);
         setTimeout(() => loadCarDetail(idVehiculo), 1500);
     }, { once: true });
+}
+
+
+/* =========================================================
+   Recomendaciones del asesor (extra #17)
+   ========================================================= */
+function renderConsejosAsesor(consejos) {
+    if (!Array.isArray(consejos) || consejos.length === 0) return '';
+    return `
+        <section class="detail-consejos" aria-labelledby="consejosTitulo">
+            <div class="detail-consejos-header">
+                <h3 id="consejosTitulo">💡 Lo que dice el asesor</h3>
+                <a href="${route('consejos')}">Ver todos los consejos →</a>
+            </div>
+            <div class="reco-grid">
+                ${consejos.map((r) => Components.recomendacionCard(r, { compacta: true })).join('')}
+            </div>
+        </section>`;
 }

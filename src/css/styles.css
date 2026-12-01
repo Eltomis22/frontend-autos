@@ -59,6 +59,7 @@
 @import url('pages/dashboard.css');
 @import url('pages/vendedores.css');
 @import url('pages/subastas.css');
+@import url('pages/asesor.css');
 
 /* ---------- Responsive (último para ganar cascada) ---------- */
 @import url('base/responsive.css');
